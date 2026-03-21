@@ -13,6 +13,7 @@ router.post("/user/login", async (req, res) => {
     }
 
     let user = await User.findOne({ username: username.trim() });
+    const isNew = !user;
     if (!user) {
       user = await User.create({ username: username.trim() });
     }
@@ -23,7 +24,7 @@ router.post("/user/login", async (req, res) => {
       { expiresIn: "7d" }
     );
 
-    res.json({ token, username: user.username, teamSaved: user.teamSaved });
+    res.json({ token, username: user.username, teamSaved: user.teamSaved, isNew });
   } catch (err) {
     if (err.code === 11000) {
       // Duplicate key race condition — user already exists, just fetch

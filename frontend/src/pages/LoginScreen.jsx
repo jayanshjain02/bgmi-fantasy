@@ -12,7 +12,12 @@ export default function LoginScreen({ onLogin }) {
     setLoading(true);
     setError("");
     try {
-      const { token, username } = await loginUser(name.trim());
+      const { token, username, isNew } = await loginUser(name.trim());
+      if (!isNew) {
+        setError("This username is already taken. Please choose a different one.");
+        setLoading(false);
+        return;
+      }
       localStorage.setItem("bgmi_token",    token);
       localStorage.setItem("bgmi_username", username);
       onLogin(username);

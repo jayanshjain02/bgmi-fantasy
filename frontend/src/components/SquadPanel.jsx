@@ -33,7 +33,7 @@ export default function SquadPanel({ myTeam, captain, players, onRemove, onSetCa
             <p style={{ fontSize: 24, fontWeight: 700, color: budgetLeft < 5 ? COLORS.danger : COLORS.accent }}>
               {budgetLeft}
             </p>
-            <p style={{ fontSize: 11, color: COLORS.muted }}>PTS LEFT</p>
+            <p style={{ fontSize: 11, color: COLORS.muted }}>BP LEFT</p>
           </div>
         </div>
 
@@ -61,7 +61,7 @@ export default function SquadPanel({ myTeam, captain, players, onRemove, onSetCa
                       )}
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: COLORS.accent }}>{p.price}</span>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: COLORS.accent }}>{p.price} BP</span>
                       {/* Set/unset captain */}
                       <button
                         onClick={() => onSetCaptain(isCaptain ? null : pid)}
@@ -97,31 +97,6 @@ export default function SquadPanel({ myTeam, captain, players, onRemove, onSetCa
           <button disabled style={{ width: "100%", padding: "12px", background: COLORS.border, color: COLORS.muted, border: "none", borderRadius: 4, fontFamily: FONTS.heading, fontWeight: 700, fontSize: 14, letterSpacing: "0.05em", cursor: "not-allowed" }}>
             {!isComplete ? `${remaining} MORE PLAYER${remaining !== 1 ? "S" : ""} NEEDED` : "SELECT A CAPTAIN"}
           </button>
-        )}
-      </div>
-
-      {/* Team limits */}
-      <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: 16 }}>
-        <p style={{ fontSize: 11, color: COLORS.muted, marginBottom: 10, fontFamily: FONTS.heading, fontWeight: 700, letterSpacing: "0.08em" }}>TEAM LIMITS</p>
-        {Object.keys(teamCounts).length === 0 ? (
-          <p style={{ fontSize: 12, color: COLORS.muted }}>Pick players to see limits</p>
-        ) : (
-          selected
-            .filter((p, i, arr) => arr.findIndex(x => (x.teamId._id || x.teamId).toString() === (p.teamId._id || p.teamId).toString()) === i)
-            .map(p => {
-              const tid   = (p.teamId._id || p.teamId).toString();
-              const count = teamCounts[tid] || 0;
-              return (
-                <div key={tid} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: 12, color: p.teamId?.color }}>{p.teamId?.short}</span>
-                  <div style={{ display: "flex", gap: 3 }}>
-                    {[0, 1].map(i => (
-                      <div key={i} style={{ width: 14, height: 14, borderRadius: 2, background: i < count ? p.teamId?.color : COLORS.border }} />
-                    ))}
-                  </div>
-                </div>
-              );
-            })
         )}
       </div>
 

@@ -128,7 +128,7 @@ export default function PlayerCard({
         {!isViewMode && (
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ fontSize: 11, color: COLORS.muted }}>⚡ {player.totalKills} kills</span>
-            <span style={{ fontSize: 13, fontFamily: FONTS.heading, fontWeight: 700, color: COLORS.accent }}>{player.price} pts</span>
+            <span style={{ fontSize: 13, fontFamily: FONTS.heading, fontWeight: 700, color: COLORS.accent }}>{player.price} BP</span>
           </div>
         )}
 

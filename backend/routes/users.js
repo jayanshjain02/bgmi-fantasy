@@ -12,7 +12,8 @@ const router = Router();
 router.get("/me", requireUser, async (req, res) => {
   try {
     const user = await User.findById(req.user.userId).lean();
-    if (!user) return res.status(404).json({ error: "User not found" });
+    // Return 401 so frontend clears the session and redirects to login
+    if (!user) return res.status(401).json({ error: "Account no longer exists" });
     res.json({ team: user.team, captain: user.captain, teamSaved: user.teamSaved });
   } catch (err) {
     res.status(500).json({ error: err.message });

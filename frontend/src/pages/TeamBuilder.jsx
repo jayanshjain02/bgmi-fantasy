@@ -6,11 +6,14 @@ import SquadPanel  from "../components/SquadPanel";
 import { COLORS, FONTS }  from "../constants/theme";
 
 const mq = `
-  .tb-layout        { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+  .tb-layout        { display: grid; grid-template-columns: 1fr 280px; gap: 24px; align-items: start; }
   .tb-squad-desktop { display: block; }
   .tb-mobile-bar    { display: none; }
-  .tb-player-grid   { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .tb-player-grid   { grid-template-columns: repeat(4, 1fr); }
 
+  @media (max-width: 900px) {
+    .tb-player-grid   { grid-template-columns: repeat(3, 1fr) !important; }
+  }
   @media (max-width: 768px) {
     .tb-layout        { grid-template-columns: 1fr; }
     .tb-squad-desktop { display: none; }
@@ -155,6 +158,37 @@ export default function TeamBuilder({ registrationOpen }) {
   // ── Build mode (registration open) ───────────────────────────────────────────
   const selectedPlayers = players.filter(p => myTeam.includes(p._id.toString()));
 
+  // Budget header bar
+  const BudgetBar = (
+    <div style={{
+      background: COLORS.card,
+      border: `1px solid ${COLORS.border}`,
+      borderRadius: 8,
+      padding: "14px 20px",
+      marginBottom: 20,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 16,
+    }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <span className="heading" style={{ fontSize: 15, fontWeight: 700, color: COLORS.muted, letterSpacing: "0.06em" }}>BUDGET</span>
+        <div style={{ width: 120, height: 6, background: COLORS.surface, borderRadius: 3, overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${Math.min(budgetUsed, 100)}%`, background: budgetUsed > 90 ? COLORS.danger : COLORS.accent, borderRadius: 3, transition: "width 0.3s" }} />
+        </div>
+      </div>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
+        <span style={{ fontSize: 26, fontWeight: 700, fontFamily: "'Rajdhani', sans-serif", color: budgetUsed > 95 ? COLORS.danger : COLORS.accent }}>{100 - budgetUsed}</span>
+        <span style={{ fontSize: 13, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif" }}>BP left</span>
+        <span style={{ fontSize: 12, color: COLORS.muted, marginLeft: 4 }}>/ 100 BP</span>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <span style={{ fontSize: 13, color: myTeam.length === 11 ? COLORS.success : COLORS.muted, fontWeight: 600 }}>{myTeam.length}/11</span>
+        {captain && <span style={{ fontSize: 14 }}>👑</span>}
+      </div>
+    </div>
+  );
+
   const squadPanel = (
     <SquadPanel
       myTeam={myTeam}
@@ -170,7 +204,8 @@ export default function TeamBuilder({ registrationOpen }) {
   return (
     <>
       <style>{mq}</style>
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 16px" }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 16px" }}>
+        {BudgetBar}
         <div className="tb-layout">
 
           {/* Left: selected players grid + add button */}
@@ -379,7 +414,7 @@ function PlayerPicker({ players, allPlayers, teams, myTeam, filter, setFilter, s
                   </div>
 
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
-                    <p style={{ fontSize: 13, fontFamily: FONTS.heading, fontWeight: 700, color: COLORS.accent }}>{p.price} pts</p>
+                    <p style={{ fontSize: 13, fontFamily: FONTS.heading, fontWeight: 700, color: COLORS.accent }}>{p.price} BP</p>
                     <p style={{ fontSize: 11, color: COLORS.muted }}>⚡ {p.totalKills} kills</p>
                   </div>
 
