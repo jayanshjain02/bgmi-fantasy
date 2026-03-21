@@ -3,8 +3,13 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  background: #0A0A0B;
-  color: #F0EEE8;
+  background: #0D0B1A;
+  background-image:
+    linear-gradient(135deg, #1A0D3B 0%, #0D0B1A 50%, #0B1A2E 100%),
+    repeating-linear-gradient(0deg, transparent, transparent 39px, #2E2A4A18 39px, #2E2A4A18 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, #2E2A4A18 39px, #2E2A4A18 40px);
+  background-attachment: fixed;
+  color: #F0EEF8;
   font-family: 'Barlow', sans-serif;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
@@ -18,13 +23,13 @@ body {
 }
 
 ::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: #111113; }
-::-webkit-scrollbar-thumb { background: #2A2A30; border-radius: 2px; }
+::-webkit-scrollbar-track { background: #141228; }
+::-webkit-scrollbar-thumb { background: #2E2A4A; border-radius: 2px; }
 
 .heading { font-family: 'Rajdhani', sans-serif; letter-spacing: 0.05em; }
 
 .btn-accent {
-  background: #F5A623; color: #0A0A0B; border: none;
+  background: #F5C842; color: #0D0B1A; border: none;
   padding: 8px 18px; border-radius: 4px;
   font-family: 'Rajdhani', sans-serif; font-weight: 700;
   font-size: 14px; letter-spacing: 0.05em;
@@ -34,13 +39,13 @@ body {
 .btn-accent:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .btn-ghost {
-  background: transparent; color: #888680;
-  border: 1px solid #2A2A30; padding: 7px 16px; border-radius: 4px;
+  background: transparent; color: #7A749A;
+  border: 1px solid #2E2A4A; padding: 7px 16px; border-radius: 4px;
   font-family: 'Rajdhani', sans-serif; font-weight: 600;
   font-size: 13px; letter-spacing: 0.05em;
   cursor: pointer; transition: all 0.15s;
 }
-.btn-ghost:hover { border-color: #F5A623; color: #F5A623; }
+.btn-ghost:hover { border-color: #F5C842; color: #F5C842; }
 
 .btn-danger {
   background: transparent; color: #E25A3A;
@@ -57,13 +62,13 @@ body {
 }
 
 input[type="text"], input[type="number"], input[type="password"], select {
-  background: #111113; border: 1px solid #2A2A30;
-  color: #F0EEE8; padding: 10px 14px; border-radius: 4px;
+  background: #141228; border: 1px solid #2E2A4A;
+  color: #F0EEF8; padding: 10px 14px; border-radius: 4px;
   font-family: 'Barlow', sans-serif; font-size: 15px;
   outline: none; transition: border-color 0.15s; width: 100%;
 }
-input:focus, select:focus { border-color: #F5A623; }
-input::placeholder { color: #888680; }
-select option { background: #18181C; }
+input:focus, select:focus { border-color: #F5C842; }
+input::placeholder { color: #7A749A; }
+select option { background: #1C1835; }
 
-label { font-size: 13px; color: #888680; display: block; margin-bottom: 5px; }
+label { font-size: 13px; color: #7A749A; display: block; margin-bottom: 5px; }

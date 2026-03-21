@@ -22,7 +22,7 @@ export default function NavBar({ page, setPage, username, registrationOpen }) {
       <style>{mq}</style>
 
       {/* Top bar */}
-      <nav style={{ background: COLORS.surface, borderBottom: `1px solid ${COLORS.border}`, position: "sticky", top: 0, zIndex: 100 }}>
+      <nav style={{ background: COLORS.surface, borderBottom: `2px solid ${COLORS.accent}44`, position: "sticky", top: 0, zIndex: 100, boxShadow: `0 2px 20px rgba(91,59,181,0.3)` }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 16px", display: "flex", alignItems: "center", justifyContent: "space-between", height: 52 }}>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -71,7 +71,7 @@ export default function NavBar({ page, setPage, username, registrationOpen }) {
       {/* Mobile bottom tab bar */}
       <div className="nav-tabs-bottom" style={{
         position: "fixed", bottom: 0, left: 0, right: 0,
-        background: COLORS.surface, borderTop: `1px solid ${COLORS.border}`,
+        background: COLORS.surface, borderTop: `2px solid ${COLORS.accent}44`,
         zIndex: 100, justifyContent: "space-around", alignItems: "center",
         height: 60, padding: "0 4px",
       }}>

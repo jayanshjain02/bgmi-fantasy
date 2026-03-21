@@ -29,7 +29,7 @@ export default function HomePage({ setPage, settings }) {
 
         {/* Hero */}
         <div className="home-hero-section" style={{ textAlign: "center", marginBottom: 64 }}>
-          <div style={{ display: "inline-block", background: COLORS.accent + "18", border: `1px solid ${COLORS.accentDim}`, borderRadius: 2, padding: "4px 14px", marginBottom: 24 }}>
+          <div style={{ display: "inline-block", background: COLORS.purple + "33", border: `1px solid ${COLORS.purpleLight}`, borderRadius: 2, padding: "4px 14px", marginBottom: 24 }}>
             <span className="tag" style={{ color: COLORS.accent }}>
               {settings?.tournamentName || "BGMI ESPORTS CIRCUIT 2025"}
             </span>
@@ -71,32 +71,32 @@ export default function HomePage({ setPage, settings }) {
         </div>
 
         {/* Scoring system */}
-                <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: 24 }}>
-                  <p className="heading" style={{ fontSize: 16, fontWeight: 700, marginBottom: 16, color: COLORS.muted, letterSpacing: "0.08em" }}>SCORING SYSTEM</p>
-                  <div className="home-scoring-grid" style={{ display: "grid", gap: 16 }}>
-                    <div>
-                      <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>KILL POINTS</p>
-                      <p style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: COLORS.accent }}>1 pt</span> per kill</p>
-                      <p style={{ fontSize: 13, color: COLORS.danger, marginTop: 6 }}>-1 pt for 0 kills in a match</p>
-                    </div>
-                    <div>
-                      <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>PLACEMENT POINTS</p>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6 }}>
-                        {PLACEMENT_ROWS.map(([pos, pts]) => (
-                          <div key={pos} style={{ background: COLORS.surface, borderRadius: 4, padding: "6px 8px", textAlign: "center" }}>
-                            <p style={{ fontSize: 11, color: COLORS.muted }}>{pos}</p>
-                            <p style={{ fontSize: 16, fontWeight: 700, color: pts === "0" ? COLORS.muted : COLORS.accent }}>{pts} pts</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+        <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: 24 }}>
+          <p className="heading" style={{ fontSize: 16, fontWeight: 700, marginBottom: 16, color: COLORS.muted, letterSpacing: "0.08em" }}>SCORING SYSTEM</p>
+          <div className="home-scoring-grid" style={{ display: "grid", gap: 16 }}>
+            <div>
+              <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>KILL POINTS</p>
+              <p style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: COLORS.accent }}>1 pt</span> per kill</p>
+              <p style={{ fontSize: 13, color: COLORS.danger, marginTop: 6 }}>-1 pt for 0 kills in a match</p>
+            </div>
+            <div>
+              <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>PLACEMENT POINTS</p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6 }}>
+                {PLACEMENT_ROWS.map(([pos, pts]) => (
+                  <div key={pos} style={{ background: COLORS.surface, borderRadius: 4, padding: "6px 8px", textAlign: "center" }}>
+                    <p style={{ fontSize: 11, color: COLORS.muted }}>{pos}</p>
+                    <p style={{ fontSize: 16, fontWeight: 700, color: pts === "0" ? COLORS.muted : COLORS.accent }}>{pts} pts</p>
                   </div>
-                </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
 
         {/* Footer links */}
         <div style={{ marginTop: 48, paddingTop: 32, borderTop: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
           <a
-            href="https://www.instagram.com/ig_.ferocity/"
+            href="YOUR_INSTAGRAM_PROFILE_LINK"
             target="_blank"
             rel="noopener noreferrer"
             className="home-footer-link"
@@ -111,7 +111,7 @@ export default function HomePage({ setPage, settings }) {
           </a>
 
           <a
-            href="https://www.instagram.com/channel/AbYgTfwQkGioej6V/?igsh=azI1cDNmMGJrdjk0"
+            href="YOUR_BROADCAST_CHANNEL_LINK"
             target="_blank"
             rel="noopener noreferrer"
             className="home-footer-link"
