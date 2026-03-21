@@ -96,7 +96,7 @@ export default function HomePage({ setPage, settings }) {
         {/* Footer links */}
         <div style={{ marginTop: 48, paddingTop: 32, borderTop: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
           <a
-            href="YOUR_INSTAGRAM_PROFILE_LINK"
+            href="https://www.instagram.com/ig_.ferocity/"
             target="_blank"
             rel="noopener noreferrer"
             className="home-footer-link"
@@ -111,7 +111,7 @@ export default function HomePage({ setPage, settings }) {
           </a>
 
           <a
-            href="YOUR_BROADCAST_CHANNEL_LINK"
+            href="https://www.instagram.com/channel/AbYgTfwQkGioej6V/?igsh=azI1cDNmMGJrdjk0"
             target="_blank"
             rel="noopener noreferrer"
             className="home-footer-link"

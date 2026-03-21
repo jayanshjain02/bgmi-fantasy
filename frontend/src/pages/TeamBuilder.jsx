@@ -251,12 +251,6 @@ export default function TeamBuilder({ registrationOpen }) {
           ))}
         </div>
 
-        {/* Browse button */}
-        {myTeam.length < 11 && (
-          <button className="btn-ghost" style={{ width: "100%", padding: "12px", fontSize: 13 }} onClick={() => setShowPicker(true)}>
-            + BROWSE ALL PLAYERS
-          </button>
-        )}
       </div>
 
       {/* Player picker modal */}
