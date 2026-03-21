@@ -196,14 +196,6 @@ export default function PlayerCard({
   );
 }
 
-function StatRow({ label, value, color }) {
-  return (
-    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
-      <span style={{ fontSize: 11, color: COLORS.muted }}>{label}</span>
-      <span style={{ fontSize: 12, fontWeight: 600, color: color || COLORS.text }}>{value}</span>
-    </div>
-  );
-}
 
 export default function PlayerCard({
   player,
