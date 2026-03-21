@@ -20,6 +20,16 @@ async function request(path, options = {}, useAdmin = false) {
   });
 
   const data = await res.json();
+
+  // If user token is invalid (deleted account), clear session and reload to login
+  if (res.status === 401 && !useAdmin) {
+    localStorage.removeItem("bgmi_token");
+    localStorage.removeItem("bgmi_username");
+    localStorage.removeItem("bgmi_team");
+    window.location.reload();
+    return;
+  }
+
   if (!res.ok) throw new Error(data.error || "Request failed");
   return data;
 }

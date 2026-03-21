@@ -3,14 +3,14 @@ import { COLORS } from "../constants/theme";
 import {
   getSettings, updateSettings,
   getPlayers, updatePlayer, createPlayer, deletePlayer,
-  getTeams,
+  getTeams, updateTeam,
   getMatches, createMatch, deleteMatch,
   getAllUsers, deleteUserTeam, deleteUser,
   getFeedback, deleteFeedback,
 } from "../utils/api";
 
-const TAB_ITEMS = ["overview", "players", "matches", "users", "feedback"];
-const TAB_ICONS = { overview: "◈", players: "👤", matches: "📊", users: "👥", feedback: "💬" };
+const TAB_ITEMS = ["overview", "players", "teams", "matches", "users", "feedback"];
+const TAB_ICONS = { overview: "◈", players: "👤", teams: "🛡", matches: "📊", users: "👥", feedback: "💬" };
 
 export default function AdminDashboard({ onLogout }) {
   const [tab, setTab] = useState("overview");
@@ -48,6 +48,7 @@ export default function AdminDashboard({ onLogout }) {
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 20px" }}>
         {tab === "overview"  && <OverviewTab />}
         {tab === "players"   && <PlayersTab />}
+        {tab === "teams"     && <TeamsTab />}
         {tab === "matches"   && <MatchesTab />}
         {tab === "users"     && <UsersTab />}
         {tab === "feedback"  && <FeedbackTab />}
@@ -434,9 +435,9 @@ function MatchEntryForm({ teams, matchNumber, onSubmit }) {
 
 // ── Users Tab ─────────────────────────────────────────────────────────────────
 function UsersTab() {
-  const [users,   setUsers]   = useState([]);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [msg,     setMsg]     = useState("");
+  const [msg, setMsg] = useState("");
 
   useEffect(() => {
     getAllUsers().then(setUsers).finally(() => setLoading(false));
@@ -447,7 +448,7 @@ function UsersTab() {
     setMsg("");
     try {
       await deleteUser(username);
-      setUsers(users.filter(u => u.username !== username));
+      setUsers(prev => prev.filter(u => u.username !== username));
       setMsg(`${username} has been deleted.`);
     } catch (err) {
       setMsg(err.message);
@@ -459,11 +460,13 @@ function UsersTab() {
     setMsg("");
     try {
       await deleteUserTeam(username);
-      setUsers(users.map(u =>
-        u.username === username
-          ? { ...u, teamSaved: false, team: [] }
-          : u
-      ));
+      setUsers(prev =>
+        prev.map(u =>
+          u.username === username
+            ? { ...u, teamSaved: false, team: [] }
+            : u
+        )
+      );
       setMsg(`${username}'s team has been cleared.`);
     } catch (err) {
       setMsg(err.message);
@@ -478,41 +481,149 @@ function UsersTab() {
         REGISTERED USERS ({users.length})
       </h2>
 
-      {msg && <p style={{ color: COLORS.success, fontSize: 13, marginBottom: 12 }}>{msg}</p>}
+      {msg && (
+        <p style={{ color: COLORS.success, fontSize: 13, marginBottom: 12 }}>
+          {msg}
+        </p>
+      )}
 
       <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, overflow: "hidden" }}>
         <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 100px 120px 120px", padding: "10px 16px", background: COLORS.surface, borderBottom: `1px solid ${COLORS.border}` }}>
           {["USERNAME", "JOINED", "TEAM STATUS", "", ""].map((h, i) => (
-            <span key={i} style={{ fontSize: 11, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.08em" }}>{h}</span>
+            <span key={i} style={{ fontSize: 11, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.08em" }}>
+              {h}
+            </span>
           ))}
         </div>
 
         {users.length === 0 ? (
-          <p style={{ padding: 24, color: COLORS.muted, fontSize: 14, textAlign: "center" }}>No users yet.</p>
-        ) : users.map(u => (
-          <div key={u._id} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 100px 120px 120px", padding: "11px 16px", borderBottom: `1px solid ${COLORS.border}22`, alignItems: "center" }}>
-            <span style={{ fontWeight: 500 }}>{u.username}</span>
-            <span style={{ fontSize: 13, color: COLORS.muted }}>
-              {new Date(u.createdAt).toLocaleDateString()}
-            </span>
-            <span>
-              {u.teamSaved
-                ? <span className="tag" style={{ background: COLORS.success + "22", color: COLORS.success }}>SAVED</span>
-                : <span className="tag" style={{ background: COLORS.border, color: COLORS.muted }}>PENDING</span>
-              }
-            </span>
-            <span>
-              {u.teamSaved && (
-                <button className="btn-danger" style={{ fontSize: 11, padding: "4px 10px" }} onClick={() => handleDeleteTeam(u.username)}>
-                  DELETE TEAM
+          <p style={{ padding: 24, color: COLORS.muted, fontSize: 14, textAlign: "center" }}>
+            No users yet.
+          </p>
+        ) : (
+          users.map(u => (
+            <div key={u._id} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 100px 120px 120px", padding: "11px 16px", borderBottom: `1px solid ${COLORS.border}22`, alignItems: "center" }}>
+              <span style={{ fontWeight: 500 }}>{u.username}</span>
+              <span style={{ fontSize: 13, color: COLORS.muted }}>
+                {new Date(u.createdAt).toLocaleDateString()}
+              </span>
+              <span>
+                {u.teamSaved ? (
+                  <span className="tag" style={{ background: COLORS.success + "22", color: COLORS.success }}>
+                    SAVED
+                  </span>
+                ) : (
+                  <span className="tag" style={{ background: COLORS.border, color: COLORS.muted }}>
+                    PENDING
+                  </span>
+                )}
+              </span>
+              <span>
+                {u.teamSaved && (
+                  <button
+                    className="btn-danger"
+                    style={{ fontSize: 11, padding: "4px 10px" }}
+                    onClick={() => handleDeleteTeam(u.username)}
+                  >
+                    DELETE TEAM
+                  </button>
+                )}
+              </span>
+              <span>
+                <button
+                  className="btn-danger"
+                  style={{ fontSize: 11, padding: "4px 10px" }}
+                  onClick={() => handleDeleteUser(u.username)}
+                >
+                  DELETE USER
+                </button>
+              </span>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Teams Tab ─────────────────────────────────────────────────────────────────
+function TeamsTab() {
+  const [teams,   setTeams]   = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState(null);
+  const [logoUrl, setLogoUrl] = useState("");
+  const [msg,     setMsg]     = useState("");
+
+  useEffect(() => {
+    getTeams().then(setTeams).finally(() => setLoading(false));
+  }, []);
+
+  const startEdit = (team) => {
+    setEditing(team._id);
+    setLogoUrl(team.logoUrl || "");
+    setMsg("");
+  };
+
+  const saveLogoUrl = async (id) => {
+    try {
+      const updated = await updateTeam(id, { logoUrl });
+      setTeams(teams.map(t => t._id === id ? { ...t, logoUrl: updated.logoUrl } : t));
+      setEditing(null);
+      setMsg("Logo URL saved.");
+    } catch (err) {
+      setMsg(err.message);
+    }
+  };
+
+  if (loading) return <p style={{ color: COLORS.muted }}>Loading teams...</p>;
+
+  return (
+    <div>
+      <h2 className="heading" style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>TEAM LOGOS</h2>
+      <p style={{ color: COLORS.muted, fontSize: 13, marginBottom: 20 }}>Paste a direct image URL for each team's logo. Use any publicly hosted image (Discord CDN, Imgur, etc.)</p>
+
+      {msg && <p style={{ color: COLORS.success, fontSize: 13, marginBottom: 12 }}>{msg}</p>}
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {teams.map(t => (
+          <div key={t._id} style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "14px 18px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              {/* Logo preview */}
+              <div style={{ width: 44, height: 44, borderRadius: 6, background: t.color + "22", border: `1px solid ${t.color + "44"}`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
+                {t.logoUrl
+                  ? <img src={t.logoUrl} alt={t.short} style={{ width: "100%", height: "100%", objectFit: "contain" }} onError={e => { e.target.style.display = "none"; }} />
+                  : <span style={{ fontSize: 11, color: t.color, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700 }}>{t.short}</span>
+                }
+              </div>
+
+              <div style={{ flex: 1 }}>
+                <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 2 }}>{t.name}</p>
+                {editing === t._id ? (
+                  <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+                    <input
+                      type="text"
+                      value={logoUrl}
+                      onChange={e => setLogoUrl(e.target.value)}
+                      placeholder="https://example.com/logo.png"
+                      style={{ fontSize: 13, padding: "6px 10px" }}
+                      autoFocus
+                    />
+                    <button className="btn-accent" style={{ padding: "6px 14px", fontSize: 12, whiteSpace: "nowrap" }} onClick={() => saveLogoUrl(t._id)}>SAVE</button>
+                    <button className="btn-ghost"  style={{ padding: "6px 10px", fontSize: 12 }} onClick={() => setEditing(null)}>✕</button>
+                  </div>
+                ) : (
+                  <p style={{ fontSize: 12, color: t.logoUrl ? COLORS.success : COLORS.muted, marginTop: 2 }}>
+                    {t.logoUrl ? "Logo set ✓" : "No logo yet"}
+                  </p>
+                )}
+              </div>
+
+              {editing !== t._id && (
+                <button className="btn-ghost" style={{ fontSize: 11, padding: "5px 12px" }} onClick={() => startEdit(t)}>
+                  {t.logoUrl ? "EDIT" : "ADD LOGO"}
                 </button>
               )}
-            </span>
-            <span>
-              <button className="btn-danger" style={{ fontSize: 11, padding: "4px 10px" }} onClick={() => handleDeleteUser(u.username)}>
-                DELETE USER
-              </button>
-            </span>
+            </div>
           </div>
         ))}
       </div>
