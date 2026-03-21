@@ -71,26 +71,27 @@ export default function HomePage({ setPage, settings }) {
         </div>
 
         {/* Scoring system */}
-        <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: 24 }}>
-          <p className="heading" style={{ fontSize: 16, fontWeight: 700, marginBottom: 16, color: COLORS.muted, letterSpacing: "0.08em" }}>SCORING SYSTEM</p>
-          <div className="home-scoring-grid" style={{ display: "grid", gap: 16 }}>
-            <div>
-              <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>KILL POINTS</p>
-              <p style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: COLORS.accent }}>1 pt</span> per kill</p>
-            </div>
-            <div>
-              <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>PLACEMENT POINTS</p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6 }}>
-                {PLACEMENT_ROWS.map(([pos, pts]) => (
-                  <div key={pos} style={{ background: COLORS.surface, borderRadius: 4, padding: "6px 8px", textAlign: "center" }}>
-                    <p style={{ fontSize: 11, color: COLORS.muted }}>{pos}</p>
-                    <p style={{ fontSize: 16, fontWeight: 700, color: pts === "0" ? COLORS.muted : COLORS.accent }}>{pts} pts</p>
+                <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: 24 }}>
+                  <p className="heading" style={{ fontSize: 16, fontWeight: 700, marginBottom: 16, color: COLORS.muted, letterSpacing: "0.08em" }}>SCORING SYSTEM</p>
+                  <div className="home-scoring-grid" style={{ display: "grid", gap: 16 }}>
+                    <div>
+                      <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>KILL POINTS</p>
+                      <p style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: COLORS.accent }}>1 pt</span> per kill</p>
+                      <p style={{ fontSize: 13, color: COLORS.danger, marginTop: 6 }}>-1 pt for 0 kills in a match</p>
+                    </div>
+                    <div>
+                      <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>PLACEMENT POINTS</p>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6 }}>
+                        {PLACEMENT_ROWS.map(([pos, pts]) => (
+                          <div key={pos} style={{ background: COLORS.surface, borderRadius: 4, padding: "6px 8px", textAlign: "center" }}>
+                            <p style={{ fontSize: 11, color: COLORS.muted }}>{pos}</p>
+                            <p style={{ fontSize: 16, fontWeight: 700, color: pts === "0" ? COLORS.muted : COLORS.accent }}>{pts} pts</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+                </div>
 
         {/* Footer links */}
         <div style={{ marginTop: 48, paddingTop: 32, borderTop: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>

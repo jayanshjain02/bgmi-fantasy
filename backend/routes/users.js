@@ -98,7 +98,16 @@ router.get("/leaderboard", async (req, res) => {
   }
 });
 
-// GET /api/users/:username/team — public: get a specific user's team (populated)
+// DELETE /api/users/:username — admin: delete a user account entirely
+router.delete("/:username", requireAdmin, async (req, res) => {
+  try {
+    const user = await User.findOneAndDelete({ username: req.params.username });
+    if (!user) return res.status(404).json({ error: "User not found" });
+    res.json({ success: true, username: req.params.username });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 router.get("/:username/team", async (req, res) => {
   try {
     const user = await User.findOne({ username: req.params.username }).lean();

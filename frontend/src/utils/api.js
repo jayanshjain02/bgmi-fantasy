@@ -59,4 +59,5 @@ export const saveTeam        = (playerIds, captainId) => request("/users/team", 
 export const getLeaderboard  = ()          => request("/users/leaderboard");
 export const getUserTeam     = (username)  => request(`/users/${encodeURIComponent(username)}/team`);
 export const deleteUserTeam  = (username)  => request(`/users/${encodeURIComponent(username)}/team`, { method: "DELETE" }, true);
+export const deleteUser      = (username)  => request(`/users/${encodeURIComponent(username)}`, { method: "DELETE" }, true);
 export const getAllUsers      = ()          => request("/users", {}, true);

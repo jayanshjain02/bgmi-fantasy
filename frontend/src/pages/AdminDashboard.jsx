@@ -5,7 +5,7 @@ import {
   getPlayers, updatePlayer, createPlayer, deletePlayer,
   getTeams,
   getMatches, createMatch, deleteMatch,
-  getAllUsers, deleteUserTeam,
+  getAllUsers, deleteUserTeam, deleteUser,
   getFeedback, deleteFeedback,
 } from "../utils/api";
 
@@ -442,12 +442,28 @@ function UsersTab() {
     getAllUsers().then(setUsers).finally(() => setLoading(false));
   }, []);
 
+  const handleDeleteUser = async (username) => {
+    if (!confirm(`Permanently delete ${username}'s account? This cannot be undone.`)) return;
+    setMsg("");
+    try {
+      await deleteUser(username);
+      setUsers(users.filter(u => u.username !== username));
+      setMsg(`${username} has been deleted.`);
+    } catch (err) {
+      setMsg(err.message);
+    }
+  };
+
   const handleDeleteTeam = async (username) => {
     if (!confirm(`Clear ${username}'s saved team? They will need to rebuild it.`)) return;
     setMsg("");
     try {
       await deleteUserTeam(username);
-      setUsers(users.map(u => u.username === username ? { ...u, teamSaved: false, team: [] } : u));
+      setUsers(users.map(u =>
+        u.username === username
+          ? { ...u, teamSaved: false, team: [] }
+          : u
+      ));
       setMsg(`${username}'s team has been cleared.`);
     } catch (err) {
       setMsg(err.message);
@@ -458,22 +474,27 @@ function UsersTab() {
 
   return (
     <div>
-      <h2 className="heading" style={{ fontSize: 22, fontWeight: 700, marginBottom: 20 }}>REGISTERED USERS ({users.length})</h2>
+      <h2 className="heading" style={{ fontSize: 22, fontWeight: 700, marginBottom: 20 }}>
+        REGISTERED USERS ({users.length})
+      </h2>
 
       {msg && <p style={{ color: COLORS.success, fontSize: 13, marginBottom: 12 }}>{msg}</p>}
 
       <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, overflow: "hidden" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 100px 120px", padding: "10px 16px", background: COLORS.surface, borderBottom: `1px solid ${COLORS.border}` }}>
-          {["USERNAME", "JOINED", "TEAM STATUS", ""].map(h => (
-            <span key={h} style={{ fontSize: 11, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.08em" }}>{h}</span>
+        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 100px 120px 120px", padding: "10px 16px", background: COLORS.surface, borderBottom: `1px solid ${COLORS.border}` }}>
+          {["USERNAME", "JOINED", "TEAM STATUS", "", ""].map((h, i) => (
+            <span key={i} style={{ fontSize: 11, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.08em" }}>{h}</span>
           ))}
         </div>
+
         {users.length === 0 ? (
           <p style={{ padding: 24, color: COLORS.muted, fontSize: 14, textAlign: "center" }}>No users yet.</p>
         ) : users.map(u => (
-          <div key={u._id} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 100px 120px", padding: "11px 16px", borderBottom: `1px solid ${COLORS.border}22`, alignItems: "center" }}>
+          <div key={u._id} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 100px 120px 120px", padding: "11px 16px", borderBottom: `1px solid ${COLORS.border}22`, alignItems: "center" }}>
             <span style={{ fontWeight: 500 }}>{u.username}</span>
-            <span style={{ fontSize: 13, color: COLORS.muted }}>{new Date(u.createdAt).toLocaleDateString()}</span>
+            <span style={{ fontSize: 13, color: COLORS.muted }}>
+              {new Date(u.createdAt).toLocaleDateString()}
+            </span>
             <span>
               {u.teamSaved
                 ? <span className="tag" style={{ background: COLORS.success + "22", color: COLORS.success }}>SAVED</span>
@@ -482,14 +503,15 @@ function UsersTab() {
             </span>
             <span>
               {u.teamSaved && (
-                <button
-                  className="btn-danger"
-                  style={{ fontSize: 11, padding: "4px 10px" }}
-                  onClick={() => handleDeleteTeam(u.username)}
-                >
+                <button className="btn-danger" style={{ fontSize: 11, padding: "4px 10px" }} onClick={() => handleDeleteTeam(u.username)}>
                   DELETE TEAM
                 </button>
               )}
+            </span>
+            <span>
+              <button className="btn-danger" style={{ fontSize: 11, padding: "4px 10px" }} onClick={() => handleDeleteUser(u.username)}>
+                DELETE USER
+              </button>
             </span>
           </div>
         ))}
