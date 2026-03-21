@@ -13,7 +13,7 @@ router.get("/me", requireUser, async (req, res) => {
   try {
     const user = await User.findById(req.user.userId).lean();
     if (!user) return res.status(404).json({ error: "User not found" });
-    res.json({ team: user.team, teamSaved: user.teamSaved });
+    res.json({ team: user.team, captain: user.captain, teamSaved: user.teamSaved });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -22,32 +22,33 @@ router.get("/me", requireUser, async (req, res) => {
 // POST /api/users/team — save the user's team of 11
 router.post("/team", requireUser, async (req, res) => {
   try {
-    // Check registration is open
     const settings = await Settings.findOne();
     if (settings && !settings.registrationOpen) {
       return res.status(403).json({ error: "Team registration is currently closed" });
     }
 
-    const { playerIds } = req.body;
+    const { playerIds, captainId } = req.body;
 
-    // Basic validation
     if (!Array.isArray(playerIds) || playerIds.length !== 11) {
       return res.status(400).json({ error: "Team must have exactly 11 players" });
     }
+    if (!captainId) {
+      return res.status(400).json({ error: "You must select a captain" });
+    }
+    if (!playerIds.map(id => id.toString()).includes(captainId.toString())) {
+      return res.status(400).json({ error: "Captain must be in your team" });
+    }
 
-    // Fetch all selected players
     const players = await Player.find({ _id: { $in: playerIds } }).lean();
     if (players.length !== 11) {
       return res.status(400).json({ error: "One or more player IDs are invalid" });
     }
 
-    // Validate budget
     const totalPrice = players.reduce((s, p) => s + p.price, 0);
     if (totalPrice > 100) {
       return res.status(400).json({ error: `Budget exceeded: ${totalPrice}/100` });
     }
 
-    // Validate max 2 per team
     const teamCount = {};
     for (const p of players) {
       const tid = p.teamId.toString();
@@ -59,11 +60,11 @@ router.post("/team", requireUser, async (req, res) => {
 
     const user = await User.findByIdAndUpdate(
       req.user.userId,
-      { team: playerIds, teamSaved: true },
+      { team: playerIds, captain: captainId, teamSaved: true },
       { new: true }
     );
 
-    res.json({ team: user.team, teamSaved: user.teamSaved });
+    res.json({ team: user.team, captain: user.captain, teamSaved: user.teamSaved });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -83,7 +84,11 @@ router.get("/leaderboard", async (req, res) => {
     const ranked = users
       .map(u => ({
         username: u.username,
-        score:    calcTeamScore(u.team.map(id => id.toString()), pointsMap),
+        score:    calcTeamScore(
+          u.team.map(id => id.toString()),
+          pointsMap,
+          u.captain?.toString()
+        ),
       }))
       .sort((a, b) => b.score - a.score);
 
@@ -104,7 +109,7 @@ router.get("/:username/team", async (req, res) => {
       .populate("teamId", "name short color")
       .lean();
 
-    res.json({ username: user.username, players });
+    res.json({ username: user.username, captain: user.captain?.toString() || null, players });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

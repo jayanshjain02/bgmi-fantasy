@@ -167,15 +167,21 @@ function TeamDrawer({ username, teamData, loading, error, onClose }) {
                     <span style={{ fontSize: 11, color: team?.color, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.06em" }}>{team?.name}</span>
                     <div style={{ flex: 1, height: "1px", background: team?.color + "33" }} />
                   </div>
-                  {players.map(p => (
-                    <div key={p._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: COLORS.card, borderRadius: 4, padding: "8px 12px", marginBottom: 5, borderLeft: `3px solid ${team?.color}` }}>
-                      <span style={{ fontWeight: 500, fontSize: 14 }}>{p.name}</span>
+                  {players.map(p => {
+                    const isCaptain = teamData.captain === p._id.toString();
+                    return (
+                    <div key={p._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: isCaptain ? COLORS.accent + "14" : COLORS.card, borderRadius: 4, padding: "8px 12px", marginBottom: 5, borderLeft: `3px solid ${isCaptain ? COLORS.accent : team?.color}` }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                        <span style={{ fontWeight: 500, fontSize: 14 }}>{p.name}</span>
+                        {isCaptain && <span style={{ fontSize: 9, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, background: COLORS.accent, color: "#0A0A0B", borderRadius: 2, padding: "1px 5px" }}>C</span>}
+                      </div>
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <span style={{ fontSize: 11, color: COLORS.muted }}>⚡ {p.totalKills}</span>
-                        <span style={{ fontSize: 13, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: COLORS.accent }}>{p.price} pts</span>
+                        <span style={{ fontSize: 13, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: isCaptain ? COLORS.accent : COLORS.text }}>{p.price} pts{isCaptain ? " ×2" : ""}</span>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ))}
             </>

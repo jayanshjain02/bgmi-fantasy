@@ -55,7 +55,7 @@ export const submitFeedback = (message, page) => request("/feedback", { method: 
 export const getFeedback    = ()              => request("/feedback", {}, true);
 export const deleteFeedback = (id)            => request(`/feedback/${id}`, { method: "DELETE" }, true);
 export const getMyTeam       = ()          => request("/users/me");
-export const saveTeam        = (playerIds) => request("/users/team", { method: "POST", body: JSON.stringify({ playerIds }) });
+export const saveTeam        = (playerIds, captainId) => request("/users/team", { method: "POST", body: JSON.stringify({ playerIds, captainId }) });
 export const getLeaderboard  = ()          => request("/users/leaderboard");
 export const getUserTeam     = (username)  => request(`/users/${encodeURIComponent(username)}/team`);
 export const deleteUserTeam  = (username)  => request(`/users/${encodeURIComponent(username)}/team`, { method: "DELETE" }, true);

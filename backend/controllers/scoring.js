@@ -12,11 +12,9 @@ export function positionPoints(pos) {
 }
 
 /**
- * Given all matches and all players, computes total fantasy points per player.
+ * Given all matches and all players, computes base fantasy points per player.
+ * Includes: placement points + kill points - 1 per match with 0 kills.
  * Returns Map<playerId(string), points>
- *
- * @param {Array} matches   - Match documents (populated teamResults + killEntries)
- * @param {Array} players   - Player documents with teamId
  */
 export function computeAllPlayerPoints(matches, players) {
   const points = new Map();
@@ -29,21 +27,27 @@ export function computeAllPlayerPoints(matches, players) {
       teamPos.set(tr.teamId.toString(), tr.position);
     }
 
-    // Award placement points to every player based on their team's finish
-    for (const player of players) {
-      const pos = teamPos.get(player.teamId.toString());
-      if (pos !== undefined) {
-        const id = player._id.toString();
-        points.set(id, (points.get(id) || 0) + positionPoints(pos));
-      }
+    // Build kill lookup: playerId → kills this match
+    const killMap = new Map();
+    for (const ke of match.killEntries) {
+      killMap.set(ke.playerId.toString(), ke.kills);
     }
 
-    // Award kill points
-    for (const ke of match.killEntries) {
-      const id = ke.playerId.toString();
-      if (points.has(id)) {
-        points.set(id, points.get(id) + ke.kills);
-      }
+    // Award placement points + kill points + 0-kill penalty
+    for (const player of players) {
+      const id  = player._id.toString();
+      const pos = teamPos.get(player.teamId.toString());
+      if (pos === undefined) continue;
+
+      let earned = positionPoints(pos);
+
+      const kills = killMap.get(id) || 0;
+      earned += kills;
+
+      // -1 point if player got 0 kills in this match
+      if (kills === 0) earned -= 1;
+
+      points.set(id, (points.get(id) || 0) + earned);
     }
   }
 
@@ -51,8 +55,17 @@ export function computeAllPlayerPoints(matches, players) {
 }
 
 /**
- * Calculates total score for a user's team (array of player ID strings).
+ * Calculates total score for a user's team.
+ * Captain's points are doubled (2x multiplier).
+ *
+ * @param {string[]} playerIds  - Array of player ID strings
+ * @param {Map}      pointsMap  - Map of playerId → base points
+ * @param {string}   captainId  - Player ID of the captain
  */
-export function calcTeamScore(playerIds, pointsMap) {
-  return playerIds.reduce((sum, id) => sum + (pointsMap.get(id) || 0), 0);
+export function calcTeamScore(playerIds, pointsMap, captainId = null) {
+  return playerIds.reduce((sum, id) => {
+    const base = pointsMap.get(id) || 0;
+    const multiplier = captainId && id === captainId.toString() ? 2 : 1;
+    return sum + base * multiplier;
+  }, 0);
 }
