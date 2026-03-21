@@ -7,13 +7,16 @@ const PLACEMENT_ROWS = [
 
 const mq = `
   .home-hero-title  { font-size: 56px; }
-  .home-feature-grid { grid-template-columns: repeat(3,1fr); }
+  .home-feature-grid { grid-template-columns: repeat(4,1fr); }
   .home-scoring-grid { grid-template-columns: 1fr 1fr; }
   .home-wrap         { padding: 60px 20px; }
 
+  @media (max-width: 900px) {
+    .home-feature-grid { grid-template-columns: repeat(2,1fr) !important; }
+  }
   @media (max-width: 640px) {
     .home-hero-title   { font-size: 34px !important; }
-    .home-feature-grid { grid-template-columns: 1fr !important; }
+    .home-feature-grid { grid-template-columns: repeat(2,1fr) !important; }
     .home-scoring-grid { grid-template-columns: 1fr !important; }
     .home-wrap         { padding: 36px 16px !important; }
     .home-hero-section { margin-bottom: 40px !important; }
@@ -59,10 +62,11 @@ export default function HomePage({ setPage, settings }) {
         <div className="home-feature-grid" style={{ display: "grid", gap: 16, marginBottom: 48 }}>
           {[
             { icon: "◈", title: "11 Players",     desc: "Max 2 from the same team" },
-            { icon: "◈", title: "100 Pts Budget", desc: "Each player has a price — choose wisely" },
+            { icon: "◈", title: "100 BP Budget",  desc: "Each player has a price — choose wisely" },
             { icon: "◈", title: "Live Scoring",   desc: "Kills + placement points per match" },
+            { icon: "👑", title: "Pick a Captain", desc: "One player earns 2× points — choose wisely" },
           ].map(c => (
-            <div key={c.title} style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "24px 20px" }}>
+            <div key={c.title} style={{ background: COLORS.card, border: `1px solid ${c.title === "Pick a Captain" ? COLORS.accent + "55" : COLORS.border}`, borderRadius: 6, padding: "24px 20px" }}>
               <span style={{ color: COLORS.accent, fontSize: 22, display: "block", marginBottom: 12 }}>{c.icon}</span>
               <p className="heading" style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>{c.title}</p>
               <p style={{ color: COLORS.muted, fontSize: 14, lineHeight: 1.5 }}>{c.desc}</p>
@@ -78,6 +82,7 @@ export default function HomePage({ setPage, settings }) {
               <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>KILL POINTS</p>
               <p style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: COLORS.accent }}>1 pt</span> per kill</p>
               <p style={{ fontSize: 13, color: COLORS.danger, marginTop: 6 }}>-1 pt for 0 kills in a match</p>
+              <p style={{ fontSize: 13, color: COLORS.accent, marginTop: 6 }}>👑 Captain earns <strong>2× points</strong></p>
             </div>
             <div>
               <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>PLACEMENT POINTS</p>
