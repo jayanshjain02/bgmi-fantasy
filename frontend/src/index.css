@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Barlow:wght@300;400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0A0A0B;
+  color: #F0EEE8;
+  font-family: 'Barlow', sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Push content above mobile bottom nav */
+#root > div { padding-bottom: 0; }
+@media (max-width: 640px) {
+  #root > div { padding-bottom: 68px; }
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #111113; }
+::-webkit-scrollbar-thumb { background: #2A2A30; border-radius: 2px; }
+
+.heading { font-family: 'Rajdhani', sans-serif; letter-spacing: 0.05em; }
+
+.btn-accent {
+  background: #F5A623; color: #0A0A0B; border: none;
+  padding: 8px 18px; border-radius: 4px;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: 14px; letter-spacing: 0.05em;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.btn-accent:hover { opacity: 0.85; }
+.btn-accent:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-ghost {
+  background: transparent; color: #888680;
+  border: 1px solid #2A2A30; padding: 7px 16px; border-radius: 4px;
+  font-family: 'Rajdhani', sans-serif; font-weight: 600;
+  font-size: 13px; letter-spacing: 0.05em;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-ghost:hover { border-color: #F5A623; color: #F5A623; }
+
+.btn-danger {
+  background: transparent; color: #E25A3A;
+  border: 1px solid #E25A3A; padding: 6px 14px; border-radius: 4px;
+  font-family: 'Rajdhani', sans-serif; font-weight: 600;
+  font-size: 13px; letter-spacing: 0.05em;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-danger:hover { background: #E25A3A22; }
+
+.tag {
+  font-size: 11px; font-family: 'Rajdhani', sans-serif;
+  font-weight: 700; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 2px;
+}
+
+input[type="text"], input[type="number"], input[type="password"], select {
+  background: #111113; border: 1px solid #2A2A30;
+  color: #F0EEE8; padding: 10px 14px; border-radius: 4px;
+  font-family: 'Barlow', sans-serif; font-size: 15px;
+  outline: none; transition: border-color 0.15s; width: 100%;
+}
+input:focus, select:focus { border-color: #F5A623; }
+input::placeholder { color: #888680; }
+select option { background: #18181C; }
+
+label { font-size: 13px; color: #888680; display: block; margin-bottom: 5px; }

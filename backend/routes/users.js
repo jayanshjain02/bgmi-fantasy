@@ -1,0 +1,138 @@
+import { Router } from "express";
+import User from "../models/User.js";
+import Player from "../models/Player.js";
+import Match from "../models/Match.js";
+import Settings from "../models/Settings.js";
+import { requireUser, requireAdmin } from "../middleware/auth.js";
+import { computeAllPlayerPoints, calcTeamScore } from "../controllers/scoring.js";
+
+const router = Router();
+
+// GET /api/users/me — get current user's saved team
+router.get("/me", requireUser, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId).lean();
+    if (!user) return res.status(404).json({ error: "User not found" });
+    res.json({ team: user.team, teamSaved: user.teamSaved });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/users/team — save the user's team of 11
+router.post("/team", requireUser, async (req, res) => {
+  try {
+    // Check registration is open
+    const settings = await Settings.findOne();
+    if (settings && !settings.registrationOpen) {
+      return res.status(403).json({ error: "Team registration is currently closed" });
+    }
+
+    const { playerIds } = req.body;
+
+    // Basic validation
+    if (!Array.isArray(playerIds) || playerIds.length !== 11) {
+      return res.status(400).json({ error: "Team must have exactly 11 players" });
+    }
+
+    // Fetch all selected players
+    const players = await Player.find({ _id: { $in: playerIds } }).lean();
+    if (players.length !== 11) {
+      return res.status(400).json({ error: "One or more player IDs are invalid" });
+    }
+
+    // Validate budget
+    const totalPrice = players.reduce((s, p) => s + p.price, 0);
+    if (totalPrice > 100) {
+      return res.status(400).json({ error: `Budget exceeded: ${totalPrice}/100` });
+    }
+
+    // Validate max 2 per team
+    const teamCount = {};
+    for (const p of players) {
+      const tid = p.teamId.toString();
+      teamCount[tid] = (teamCount[tid] || 0) + 1;
+      if (teamCount[tid] > 2) {
+        return res.status(400).json({ error: "Max 2 players from the same team" });
+      }
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user.userId,
+      { team: playerIds, teamSaved: true },
+      { new: true }
+    );
+
+    res.json({ team: user.team, teamSaved: user.teamSaved });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/users/leaderboard — ranked list of all users by score
+router.get("/leaderboard", async (req, res) => {
+  try {
+    const [users, matches, players] = await Promise.all([
+      User.find({ teamSaved: true }).lean(),
+      Match.find().lean(),
+      Player.find().lean(),
+    ]);
+
+    const pointsMap = computeAllPlayerPoints(matches, players);
+
+    const ranked = users
+      .map(u => ({
+        username: u.username,
+        score:    calcTeamScore(u.team.map(id => id.toString()), pointsMap),
+      }))
+      .sort((a, b) => b.score - a.score);
+
+    res.json(ranked);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/users/:username/team — public: get a specific user's team (populated)
+router.get("/:username/team", async (req, res) => {
+  try {
+    const user = await User.findOne({ username: req.params.username }).lean();
+    if (!user) return res.status(404).json({ error: "User not found" });
+    if (!user.teamSaved) return res.status(404).json({ error: "This user has not saved a team" });
+
+    const players = await Player.find({ _id: { $in: user.team } })
+      .populate("teamId", "name short color")
+      .lean();
+
+    res.json({ username: user.username, players });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE /api/users/:username/team — admin: clear a user's saved team
+router.delete("/:username/team", requireAdmin, async (req, res) => {
+  try {
+    const user = await User.findOneAndUpdate(
+      { username: req.params.username },
+      { team: [], teamSaved: false },
+      { new: true }
+    );
+    if (!user) return res.status(404).json({ error: "User not found" });
+    res.json({ success: true, username: user.username });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/users — admin: list all users
+router.get("/", requireAdmin, async (req, res) => {
+  try {
+    const users = await User.find().lean();
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+export default router;
