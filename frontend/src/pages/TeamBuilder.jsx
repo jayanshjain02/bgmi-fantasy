@@ -274,17 +274,17 @@ export default function TeamBuilder({ registrationOpen }) {
 
 // ── Player Picker — detects mobile and renders different UIs ─────────────────
 function PlayerPicker({ players, allPlayers, teams, myTeam, budgetUsed, filter, setFilter, search, setSearch, sort, setSort, onToggle, onClose }) {
-  const budgetLeft  = 100 - budgetUsed;
-  const isMobile    = window.innerWidth <= 640;
+  const budgetLeft = 100 - budgetUsed;
+  // Use matchMedia — more reliable than innerWidth on mobile browsers
+  const isMobile   = window.matchMedia("(max-width: 640px)").matches;
 
   return isMobile
-    ? <MobilePicker    players={players} allPlayers={allPlayers} teams={teams} myTeam={myTeam} budgetLeft={budgetLeft} budgetUsed={budgetUsed} filter={filter} setFilter={setFilter} onToggle={onToggle} onClose={onClose} />
-    : <DesktopPicker   players={players} allPlayers={allPlayers} teams={teams} myTeam={myTeam} budgetLeft={budgetLeft} budgetUsed={budgetUsed} filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} sort={sort} setSort={setSort} onToggle={onToggle} onClose={onClose} />;
+    ? <MobilePicker  players={players} allPlayers={allPlayers} teams={teams} myTeam={myTeam} budgetLeft={budgetLeft} budgetUsed={budgetUsed} onToggle={onToggle} onClose={onClose} />
+    : <DesktopPicker players={players} allPlayers={allPlayers} teams={teams} myTeam={myTeam} budgetLeft={budgetLeft} budgetUsed={budgetUsed} filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} sort={sort} setSort={setSort} onToggle={onToggle} onClose={onClose} />;
 }
 
-// ── Desktop picker (unchanged behaviour) ─────────────────────────────────────
+// ── Desktop picker ────────────────────────────────────────────────────────────
 function DesktopPicker({ players, allPlayers, teams, myTeam, budgetLeft, budgetUsed, filter, setFilter, search, setSearch, sort, setSort, onToggle, onClose }) {
-  // Sort unselected first, selected at bottom
   const sorted = [...players].sort((a, b) => {
     const aS = myTeam.includes(a._id.toString());
     const bS = myTeam.includes(b._id.toString());
@@ -357,21 +357,20 @@ function DesktopPicker({ players, allPlayers, teams, myTeam, budgetLeft, budgetU
   );
 }
 
-// ── Mobile picker — team-first browsing, no auto-focus, DONE always visible ──
-function MobilePicker({ players, allPlayers, teams, myTeam, budgetLeft, budgetUsed, filter, setFilter, onToggle, onClose }) {
+// ── Mobile picker — team accordion, no autoFocus, DONE always visible ─────────
+function MobilePicker({ players, allPlayers, teams, myTeam, budgetLeft, budgetUsed, onToggle, onClose }) {
   const [search,       setSearch]       = useState("");
-  const [expandedTeam, setExpandedTeam] = useState(filter !== "all" ? filter : null);
+  const [searchActive, setSearchActive] = useState(false);
+  const [expandedTeam, setExpandedTeam] = useState(null);
 
-  // Unselected first, selected at bottom within each group
-  const teamPlayers = (teamId) => {
-    return players
+  const teamPlayers = (teamId) =>
+    players
       .filter(p => (p.teamId?._id || p.teamId) === teamId)
       .sort((a, b) => {
         const aS = myTeam.includes(a._id.toString());
         const bS = myTeam.includes(b._id.toString());
         return aS === bS ? 0 : aS ? 1 : -1;
       });
-  };
 
   const filteredTeams = search
     ? teams.filter(t => players.some(p =>
@@ -383,23 +382,14 @@ function MobilePicker({ players, allPlayers, teams, myTeam, budgetLeft, budgetUs
   return (
     <>
       <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", zIndex: 300 }} />
-      <div style={{
-        position: "fixed", bottom: 0, left: 0, right: 0,
-        height: "92vh",
-        background: COLORS.surface,
-        borderRadius: "14px 14px 0 0",
-        border: `1px solid ${COLORS.border}`,
-        zIndex: 301,
-        display: "flex", flexDirection: "column",
-        animation: "slideUp 0.2s ease",
-      }}>
+      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, height: "92vh", background: COLORS.surface, borderRadius: "14px 14px 0 0", border: `1px solid ${COLORS.border}`, zIndex: 301, display: "flex", flexDirection: "column", animation: "slideUp 0.2s ease" }}>
         <style>{`@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }`}</style>
 
         {/* Drag handle */}
-        <div style={{ width: 40, height: 4, background: COLORS.border, borderRadius: 2, margin: "12px auto 0" }} />
+        <div style={{ width: 40, height: 4, background: COLORS.border, borderRadius: 2, margin: "12px auto 0", flexShrink: 0 }} />
 
         {/* Header */}
-        <div style={{ padding: "12px 16px 10px", borderBottom: `1px solid ${COLORS.border}` }}>
+        <div style={{ padding: "10px 16px 12px", borderBottom: `1px solid ${COLORS.border}`, flexShrink: 0 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
             <p className="heading" style={{ fontSize: 18, fontWeight: 700 }}>SELECT PLAYERS</p>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -407,58 +397,48 @@ function MobilePicker({ players, allPlayers, teams, myTeam, budgetLeft, budgetUs
               <span style={{ fontSize: 13, color: COLORS.muted }}>{myTeam.length}/11</span>
             </div>
           </div>
-          {/* Search — NOT autofocused on mobile */}
+          {/* Search: tap to activate, no autoFocus */}
           <input
             type="text"
             placeholder="Search player..."
             value={search}
+            readOnly={!searchActive}
+            onFocus={() => setSearchActive(true)}
             onChange={e => setSearch(e.target.value)}
             style={{ fontSize: 15, padding: "9px 12px" }}
           />
         </div>
 
         {/* Budget bar */}
-        <div style={{ height: 4, background: COLORS.card }}>
+        <div style={{ height: 4, background: COLORS.card, flexShrink: 0 }}>
           <div style={{ height: "100%", width: `${budgetUsed}%`, background: budgetUsed > 90 ? COLORS.danger : COLORS.accent, transition: "width 0.3s" }} />
         </div>
 
-        {/* Team-grouped player list */}
-        <div style={{ flex: 1, overflowY: "auto", padding: "8px 16px 80px" }}>
+        {/* Team accordion list */}
+        <div style={{ flex: 1, overflowY: "auto", padding: "8px 16px 90px" }}>
           {filteredTeams.map(team => {
-            const tp       = teamPlayers(team._id);
-            const isOpen   = expandedTeam === team._id;
-            const picked   = tp.filter(p => myTeam.includes(p._id.toString())).length;
+            const tp     = teamPlayers(team._id);
+            const isOpen = expandedTeam === team._id;
+            const picked = tp.filter(p => myTeam.includes(p._id.toString())).length;
 
             return (
               <div key={team._id} style={{ marginBottom: 6 }}>
-                {/* Team header row */}
-                <div
-                  onClick={() => setExpandedTeam(isOpen ? null : team._id)}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 12,
-                    background: isOpen ? team.color + "22" : COLORS.card,
-                    border: `1px solid ${isOpen ? team.color + "66" : COLORS.border}`,
-                    borderRadius: isOpen ? "8px 8px 0 0" : 8,
-                    padding: "12px 14px",
-                    cursor: "pointer",
-                  }}
-                >
+                {/* Team row */}
+                <div onClick={() => setExpandedTeam(isOpen ? null : team._id)} style={{ display: "flex", alignItems: "center", gap: 12, background: isOpen ? team.color + "22" : COLORS.card, border: `1px solid ${isOpen ? team.color + "66" : COLORS.border}`, borderRadius: isOpen ? "8px 8px 0 0" : 8, padding: "12px 14px", cursor: "pointer" }}>
                   <div style={{ width: 36, height: 36, borderRadius: 6, background: team.color + "22", border: `1px solid ${team.color + "44"}`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
                     {team.logoUrl ? <img src={team.logoUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : <span style={{ fontSize: 10, color: team.color, fontFamily: FONTS.heading, fontWeight: 700 }}>{team.short}</span>}
                   </div>
                   <div style={{ flex: 1 }}>
                     <p style={{ fontWeight: 700, fontSize: 15 }}>{team.name}</p>
-                    <p style={{ fontSize: 12, color: COLORS.muted }}>{picked > 0 ? `${picked} selected` : "4 players"}</p>
+                    <p style={{ fontSize: 12, color: COLORS.muted }}>{picked > 0 ? `${picked} picked` : "4 players"}</p>
                   </div>
-                  {picked > 0 && (
-                    <span className="tag" style={{ background: COLORS.accent + "22", color: COLORS.accent }}>{picked}</span>
-                  )}
-                  <span style={{ color: COLORS.muted, fontSize: 16 }}>{isOpen ? "▲" : "▼"}</span>
+                  {picked > 0 && <span className="tag" style={{ background: COLORS.accent + "22", color: COLORS.accent }}>{picked}</span>}
+                  <span style={{ color: COLORS.muted, fontSize: 14 }}>{isOpen ? "▲" : "▼"}</span>
                 </div>
 
-                {/* Expanded player list */}
+                {/* Expanded players */}
                 {isOpen && (
-                  <div style={{ background: COLORS.card + "cc", border: `1px solid ${team.color + "33"}`, borderTop: "none", borderRadius: "0 0 8px 8px", overflow: "hidden" }}>
+                  <div style={{ background: COLORS.bg, border: `1px solid ${team.color + "33"}`, borderTop: "none", borderRadius: "0 0 8px 8px" }}>
                     {tp
                       .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()))
                       .map(p => {
@@ -467,19 +447,12 @@ function MobilePicker({ players, allPlayers, teams, myTeam, budgetLeft, budgetUs
                         const { ok }   = canAddPlayer(p, myTeam, allPlayers);
                         const disabled = !selected && !ok;
                         return (
-                          <div key={pid} onClick={() => !disabled && onToggle(pid)} style={{
-                            display: "flex", alignItems: "center", gap: 12,
-                            padding: "11px 14px",
-                            borderBottom: `1px solid ${COLORS.border}33`,
-                            background: selected ? COLORS.accent + "10" : "transparent",
-                            cursor: disabled ? "not-allowed" : "pointer",
-                            opacity: disabled ? 0.4 : 1,
-                          }}>
+                          <div key={pid} onClick={() => !disabled && onToggle(pid)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 14px", borderBottom: `1px solid ${COLORS.border}33`, background: selected ? COLORS.accent + "10" : "transparent", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.4 : 1 }}>
                             <div style={{ flex: 1 }}>
                               <p style={{ fontWeight: 700, fontSize: 16 }}>{p.name}</p>
                               <p style={{ fontSize: 12, color: team.color, marginTop: 1 }}>{team.name}</p>
                             </div>
-                            <div style={{ textAlign: "right", marginRight: 10 }}>
+                            <div style={{ textAlign: "right", marginRight: 8 }}>
                               <p style={{ fontSize: 15, fontFamily: FONTS.heading, fontWeight: 700, color: COLORS.accent }}>{p.price} BP</p>
                               <p style={{ fontSize: 12, color: COLORS.muted }}>⚡ {p.totalKills}</p>
                             </div>
@@ -497,13 +470,8 @@ function MobilePicker({ players, allPlayers, teams, myTeam, budgetLeft, budgetUs
           })}
         </div>
 
-        {/* DONE — fixed above the bottom nav */}
-        <div style={{
-          position: "absolute", bottom: 0, left: 0, right: 0,
-          padding: "12px 16px",
-          background: COLORS.surface,
-          borderTop: `1px solid ${COLORS.border}`,
-        }}>
+        {/* DONE — always visible at bottom */}
+        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 16px", background: COLORS.surface, borderTop: `1px solid ${COLORS.border}` }}>
           <button className="btn-accent" style={{ width: "100%", padding: "14px", fontSize: 16 }} onClick={onClose}>
             DONE — {myTeam.length}/11 SELECTED
           </button>
