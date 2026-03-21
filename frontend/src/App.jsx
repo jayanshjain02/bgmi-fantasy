@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import "./index.css";
 
 import NavBar          from "./components/NavBar";
+import FeedbackButton  from "./components/FeedbackButton";
 import LoginScreen     from "./pages/LoginScreen";
 import HomePage        from "./pages/HomePage";
 import TeamBuilder     from "./pages/TeamBuilder";
@@ -79,6 +80,8 @@ export default function App() {
       {page === "leaderboard" && (
         <LeaderboardPage username={username} />
       )}
+
+      <FeedbackButton page={page} />
     </div>
   );
 }

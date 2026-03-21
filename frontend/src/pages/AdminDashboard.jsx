@@ -6,10 +6,11 @@ import {
   getTeams,
   getMatches, createMatch, deleteMatch,
   getAllUsers, deleteUserTeam,
+  getFeedback, deleteFeedback,
 } from "../utils/api";
 
-const TAB_ITEMS = ["overview", "players", "matches", "users"];
-const TAB_ICONS = { overview: "◈", players: "👤", matches: "📊", users: "👥" };
+const TAB_ITEMS = ["overview", "players", "matches", "users", "feedback"];
+const TAB_ICONS = { overview: "◈", players: "👤", matches: "📊", users: "👥", feedback: "💬" };
 
 export default function AdminDashboard({ onLogout }) {
   const [tab, setTab] = useState("overview");
@@ -45,10 +46,11 @@ export default function AdminDashboard({ onLogout }) {
       </nav>
 
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 20px" }}>
-        {tab === "overview" && <OverviewTab />}
-        {tab === "players"  && <PlayersTab />}
-        {tab === "matches"  && <MatchesTab />}
-        {tab === "users"    && <UsersTab />}
+        {tab === "overview"  && <OverviewTab />}
+        {tab === "players"   && <PlayersTab />}
+        {tab === "matches"   && <MatchesTab />}
+        {tab === "users"     && <UsersTab />}
+        {tab === "feedback"  && <FeedbackTab />}
       </div>
     </div>
   );
@@ -492,6 +494,73 @@ function UsersTab() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+// ── Feedback Tab ──────────────────────────────────────────────────────────────
+function FeedbackTab() {
+  const [items,   setItems]   = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [msg,     setMsg]     = useState("");
+
+  useEffect(() => {
+    getFeedback().then(setItems).finally(() => setLoading(false));
+  }, []);
+
+  const remove = async (id) => {
+    if (!confirm("Delete this feedback?")) return;
+    try {
+      await deleteFeedback(id);
+      setItems(items.filter(f => f._id !== id));
+    } catch (err) {
+      setMsg(err.message);
+    }
+  };
+
+  const PAGE_COLORS = { home: "#F5A623", team: "#7C3AED", stats: "#0891B2", leaderboard: "#16A34A" };
+
+  if (loading) return <p style={{ color: COLORS.muted }}>Loading feedback...</p>;
+
+  return (
+    <div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
+        <h2 className="heading" style={{ fontSize: 22, fontWeight: 700 }}>
+          FEEDBACK <span style={{ fontSize: 15, color: COLORS.muted, fontWeight: 400 }}>({items.length})</span>
+        </h2>
+      </div>
+
+      {msg && <p style={{ color: COLORS.danger, fontSize: 13, marginBottom: 12 }}>{msg}</p>}
+
+      {items.length === 0 ? (
+        <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: 32, textAlign: "center" }}>
+          <p style={{ color: COLORS.muted, fontSize: 14 }}>No feedback submitted yet.</p>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {items.map(f => (
+            <div key={f._id} style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "14px 18px" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <span className="tag" style={{
+                    background: (PAGE_COLORS[f.page] || COLORS.muted) + "22",
+                    color:      PAGE_COLORS[f.page] || COLORS.muted,
+                  }}>
+                    {f.page.toUpperCase()}
+                  </span>
+                  <span style={{ fontSize: 12, color: COLORS.muted }}>
+                    {new Date(f.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                </div>
+                <button className="btn-danger" style={{ fontSize: 11, padding: "3px 10px" }} onClick={() => remove(f._id)}>
+                  DELETE
+                </button>
+              </div>
+              <p style={{ fontSize: 14, lineHeight: 1.6, color: COLORS.text }}>{f.message}</p>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

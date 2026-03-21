@@ -50,7 +50,10 @@ export const getScores       = ()     => request("/matches/scores");
 export const createMatch     = (data) => request("/matches", { method: "POST", body: JSON.stringify(data) }, true);
 export const deleteMatch     = (id)   => request(`/matches/${id}`, { method: "DELETE" }, true);
 
-// ── Users ─────────────────────────────────────────────────────────────────────
+// ── Feedback ──────────────────────────────────────────────────────────────────
+export const submitFeedback = (message, page) => request("/feedback", { method: "POST", body: JSON.stringify({ message, page }) });
+export const getFeedback    = ()              => request("/feedback", {}, true);
+export const deleteFeedback = (id)            => request(`/feedback/${id}`, { method: "DELETE" }, true);
 export const getMyTeam       = ()          => request("/users/me");
 export const saveTeam        = (playerIds) => request("/users/team", { method: "POST", body: JSON.stringify({ playerIds }) });
 export const getLeaderboard  = ()          => request("/users/leaderboard");
