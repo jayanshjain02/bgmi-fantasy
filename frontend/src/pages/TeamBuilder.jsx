@@ -344,7 +344,7 @@ function PlayerPicker({ players, allPlayers, teams, myTeam, budgetUsed, filter, 
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ fontWeight: 600, fontSize: 15 }}>{p.name}</p>
-                  <p style={{ fontSize: 11, color: p.teamId?.color }}>{p.teamId?.short}</p>
+                  <p style={{ fontSize: 11, color: p.teamId?.color }}>{p.teamId?.name}</p>
                 </div>
                 <div style={{ textAlign: "right", flexShrink: 0 }}>
                   <p style={{ fontSize: 14, fontFamily: FONTS.heading, fontWeight: 700, color: COLORS.accent }}>{p.price} BP</p>
