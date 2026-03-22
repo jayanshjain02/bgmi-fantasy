@@ -122,7 +122,7 @@ export default function PlayerCard({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
               <div style={{ display: "flex", gap: 10 }}>
                 <span style={{ fontSize: 12, color: COLORS.success }}>⚡ {player.totalFinishes}</span>
-                <span style={{ fontSize: 12, color: COLORS.accent }}>🏆 {scores?.posPts ?? "—"}</span>
+                <span style={{ fontSize: 12, color: COLORS.accent }}>🏆 {scores?.posPts ?? 0}</span>
               </div>
               <span style={{ fontSize: 14, fontFamily: FONTS.heading, fontWeight: 700, color: COLORS.accent }}>{player.price} BP</span>
             </div>

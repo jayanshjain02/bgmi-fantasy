@@ -7,7 +7,7 @@ import {
   getMatches, createMatch, deleteMatch,
   getAllUsers, deleteUserTeam, deleteUser,
   getFeedback, deleteFeedback,
-  getUserTeam,
+  getUserTeam, getScores,
 } from "../utils/api";
 
 const TAB_ITEMS = ["overview", "players", "teams", "matches", "users", "feedback"];
@@ -414,8 +414,9 @@ function MatchesTab() {
           matchNumber={matches.length + 1}
           onSubmit={async (data) => {
             try {
-              const m = await createMatch(data);
-              setMatches([...matches, m]);
+              const [m, allMatches] = await Promise.all([createMatch(data), Promise.resolve(null)]);
+              const refreshed = await getMatches();
+              setMatches(refreshed);
               setShowForm(false);
               setMsg(`Match #${m.matchNumber} saved.`);
             } catch (err) { setMsg(err.message); }
@@ -622,8 +623,10 @@ function UsersTab() {
   const openTeam = async (username) => {
     setViewing(username);
     setTeamData(null); setTeamError(""); setTeamLoading(true);
-    try { setTeamData(await getUserTeam(username)); }
-    catch (err) { setTeamError(err.message); }
+    try {
+      const [data, sc] = await Promise.all([getUserTeam(username), getScores()]);
+      setTeamData({ ...data, scores: sc || {} });
+    } catch (err) { setTeamError(err.message); }
     finally { setTeamLoading(false); }
   };
 
@@ -734,6 +737,12 @@ function AdminTeamDrawer({ username, teamData, loading, error, onClose }) {
                   </div>
                   {players.map(p => {
                     const isCaptain = teamData.captain === p._id.toString();
+                    const pid       = p._id.toString();
+                    const total     = teamData.scores?.[pid] || 0;
+                    const finishes  = p.totalFinishes || 0;
+                    const rawPos    = total - finishes;
+                    const placement = Math.max(0, rawPos);
+                    const penalty   = rawPos < 0 ? rawPos : 0;
                     return (
                       <div key={p._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: isCaptain ? COLORS.accent + "14" : COLORS.card, borderRadius: 4, padding: "9px 12px", marginBottom: 6, borderLeft: `3px solid ${isCaptain ? COLORS.accent : team?.color}` }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
@@ -741,8 +750,13 @@ function AdminTeamDrawer({ username, teamData, loading, error, onClose }) {
                           {isCaptain && <span style={{ fontSize: 9, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, background: COLORS.accent, color: "#0A0A0B", borderRadius: 2, padding: "1px 5px" }}>C</span>}
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                          <span style={{ fontSize: 12, color: COLORS.muted }}>⚡ {p.totalFinishes}</span>
-                          <span style={{ fontSize: 13, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: isCaptain ? COLORS.accent : COLORS.text }}>{p.price} BP</span>
+                          <span style={{ fontSize: 12, color: COLORS.success }}>⚡ {finishes}</span>
+                          <span style={{ fontSize: 12, color: COLORS.accent }}>🏆 {placement}</span>
+                          {penalty < 0 && <span style={{ fontSize: 11, color: COLORS.danger }}>{penalty}</span>}
+                          <span style={{ fontSize: 13, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: isCaptain ? COLORS.accent : COLORS.text }}>
+                            {isCaptain ? total * 2 : total}
+                            {isCaptain && <span style={{ fontSize: 10, color: COLORS.accent }}> ×2</span>}
+                          </span>
                         </div>
                       </div>
                     );

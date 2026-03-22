@@ -11,7 +11,7 @@ router.get("/", async (req, res) => {
   try {
     const matches = await Match.find()
       .sort({ matchNumber: 1 })
-      .populate("teamResults.teamId", "name short")
+      .populate("teamResults.teamId", "name short color")
       .populate("killEntries.playerId", "name")
       .lean();
     res.json(matches);

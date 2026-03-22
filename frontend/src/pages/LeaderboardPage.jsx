@@ -174,16 +174,19 @@ function TeamDrawer({ username, teamData, loading, error, onClose }) {
                     const pid       = p._id.toString();
                     const total     = teamData.scores?.[pid] || 0;
                     const finishes  = p.totalFinishes || 0;
-                    const placement = Math.max(0, total - finishes);
+                    const rawPos    = total - finishes;
+                    const placement = Math.max(0, rawPos);
+                    const penalty   = rawPos < 0 ? rawPos : 0;
                     return (
                     <div key={p._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: isCaptain ? COLORS.accent + "14" : COLORS.card, borderRadius: 4, padding: "8px 12px", marginBottom: 5, borderLeft: `3px solid ${isCaptain ? COLORS.accent : team?.color}` }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
                         <span style={{ fontWeight: 600, fontSize: 15 }}>{p.name}</span>
                         {isCaptain && <span style={{ fontSize: 9, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, background: COLORS.accent, color: "#0A0A0B", borderRadius: 2, padding: "1px 5px" }}>C</span>}
                       </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <span style={{ fontSize: 12, color: COLORS.success }}>⚡ {finishes}</span>
                         <span style={{ fontSize: 12, color: COLORS.accent }}>🏆 {placement}</span>
+                        {penalty < 0 && <span style={{ fontSize: 11, color: COLORS.danger }}>{penalty}</span>}
                         <span style={{ fontSize: 14, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: isCaptain ? COLORS.accent : COLORS.text, minWidth: 28, textAlign: "right" }}>
                           {isCaptain ? total * 2 : total}
                           {isCaptain && <span style={{ fontSize: 10, color: COLORS.accent }}> ×2</span>}
