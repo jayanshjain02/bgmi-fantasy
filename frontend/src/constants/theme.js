@@ -17,3 +17,8 @@ export const FONTS = {
   heading: "'Rajdhani', sans-serif",
   body:    "'Barlow', sans-serif",
 };
+
+export const LINKS = {
+  instagram: "https://www.instagram.com/ig_.ferocity",
+  broadcast: "https://www.instagram.com/channel/AbYgTfwQkGioej6V/?igsh=azI1cDNmMGJrdjk0",
+};
