@@ -63,7 +63,10 @@ export default function TeamBuilder({ registrationOpen }) {
       .finally(() => setLoading(false));
   }, []);
 
+  const [editMode, setEditMode] = useState(false);
+
   const toggle = (pid) => {
+    if (saved && !editMode) return; // locked after save
     const pidStr = pid.toString();
     if (myTeam.includes(pidStr)) {
       setMyTeam(myTeam.filter(id => id !== pidStr));
@@ -79,13 +82,13 @@ export default function TeamBuilder({ registrationOpen }) {
 
   const handleSave = async () => {
     setSubmitError("");
-    // Validate before saving
     if (myTeam.length !== 11) { setSubmitError(`Need ${11 - myTeam.length} more player${11 - myTeam.length !== 1 ? "s" : ""}`); return; }
     if (!captain)              { setSubmitError("Select a captain first"); return; }
     setSaving(true);
     try {
       await saveTeam(myTeam, captain);
       setSaved(true);
+      setEditMode(false);
     } catch (err) {
       setSubmitError(err.message);
     } finally {
@@ -217,26 +220,85 @@ export default function TeamBuilder({ registrationOpen }) {
               </p>
             </div>
 
-            <div style={{ textAlign: "center" }}>
-              <button
-                onClick={handleSave}
-                disabled={!submitState.ok || saving}
-                className="tb-submit-btn"
-                style={{
-                  background:   submitState.ok ? COLORS.accent : COLORS.surface,
-                  color:        submitState.ok ? "#0A0A0B" : COLORS.muted,
-                  border:       `1px solid ${submitState.ok ? COLORS.accent : COLORS.border}`,
-                  borderRadius: 6, padding: "12px 24px",
-                  fontFamily:   FONTS.heading, fontWeight: 700, fontSize: 13,
-                  letterSpacing: "0.05em",
-                  cursor:       submitState.ok ? "pointer" : "not-allowed",
-                  transition:   "all 0.15s", whiteSpace: "nowrap",
-                }}
-              >
-                {saving ? "SAVING..." : submitState.label}
-              </button>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <button
+                  onClick={handleSave}
+                  disabled={!submitState.ok || saving}
+                  className="tb-submit-btn"
+                  style={{
+                    background:   submitState.ok ? COLORS.accent : COLORS.surface,
+                    color:        submitState.ok ? "#0A0A0B" : COLORS.muted,
+                    border:       `1px solid ${submitState.ok ? COLORS.accent : COLORS.border}`,
+                    borderRadius: 6, padding: "12px 24px",
+                    fontFamily:   FONTS.heading, fontWeight: 700, fontSize: 13,
+                    letterSpacing: "0.05em",
+                    cursor:       submitState.ok ? "pointer" : "not-allowed",
+                    transition:   "all 0.15s", whiteSpace: "nowrap",
+                  }}
+                >
+                  {saving ? "SAVING..." : submitState.label}
+                </button>
+
+                {/* Edit button — only shown after save */}
+                {saved && !editMode && (
+                  <button
+                    onClick={() => setEditMode(true)}
+                    title="Edit your team"
+                    style={{
+                      background:   COLORS.surface,
+                      border:       `1px solid ${COLORS.border}`,
+                      color:        COLORS.muted,
+                      borderRadius: 6,
+                      width:        42,
+                      height:       42,
+                      cursor:       "pointer",
+                      fontSize:     18,
+                      display:      "flex",
+                      alignItems:   "center",
+                      justifyContent: "center",
+                      transition:   "all 0.15s",
+                      flexShrink:   0,
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = COLORS.accent; e.currentTarget.style.color = COLORS.accent; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.color = COLORS.muted; }}
+                  >
+                    ✏️
+                  </button>
+                )}
+
+                {/* Cancel edit */}
+                {editMode && (
+                  <button
+                    onClick={() => { setEditMode(false); setSaved(true); }}
+                    title="Cancel editing"
+                    style={{
+                      background:   COLORS.surface,
+                      border:       `1px solid ${COLORS.danger}`,
+                      color:        COLORS.danger,
+                      borderRadius: 6,
+                      padding:      "0 14px",
+                      height:       42,
+                      cursor:       "pointer",
+                      fontFamily:   FONTS.heading,
+                      fontWeight:   700,
+                      fontSize:     12,
+                      letterSpacing: "0.05em",
+                      whiteSpace:   "nowrap",
+                    }}
+                  >
+                    CANCEL
+                  </button>
+                )}
+              </div>
+
+              {editMode && (
+                <p style={{ fontSize: 11, color: COLORS.accent, fontFamily: FONTS.heading, fontWeight: 600 }}>
+                  ✏️ EDITING MODE — make changes then submit
+                </p>
+              )}
               {submitError && (
-                <p style={{ fontSize: 11, color: COLORS.danger, marginTop: 5 }}>{submitError}</p>
+                <p style={{ fontSize: 11, color: COLORS.danger }}>{submitError}</p>
               )}
             </div>
           </div>
@@ -252,13 +314,14 @@ export default function TeamBuilder({ registrationOpen }) {
                   key={p._id} player={p} selected
                   isCaptain={captain === p._id.toString()}
                   disabled={false} onToggle={toggle}
-                  onSetCaptain={(pid) => { setCaptain(pid); setSaved(false); }}
+                  onSetCaptain={saved && !editMode ? null : (pid) => { setCaptain(pid); setSaved(false); }}
                   captain={captain} registrationOpen={registrationOpen}
                   scores={playerScores(p._id.toString())}
+                  locked={saved && !editMode}
                 />
               ))}
               {Array.from({ length: 11 - myTeam.length }).map((_, i) => (
-                <div key={`empty-${i}`} onClick={() => setShowPicker(true)} style={{ background: COLORS.card, border: `1.5px dashed ${COLORS.border}`, borderRadius: 10, minHeight: 180, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer", gap: 10, transition: "border-color 0.15s, background 0.15s" }}
+                <div key={`empty-${i}`} onClick={() => (!saved || editMode) && setShowPicker(true)} style={{ background: COLORS.card, border: `1.5px dashed ${COLORS.border}`, borderRadius: 10, minHeight: 180, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: saved && !editMode ? "default" : "pointer", gap: 10, transition: "border-color 0.15s, background 0.15s", opacity: saved && !editMode ? 0.4 : 1 }}
                   onMouseEnter={e => { e.currentTarget.style.borderColor = COLORS.accent; e.currentTarget.style.background = COLORS.accent + "08"; }}
                   onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.background = COLORS.card; }}
                 >

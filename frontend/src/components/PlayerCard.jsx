@@ -9,6 +9,7 @@ export default function PlayerCard({
   isCaptain,
   captain,
   disabled,
+  locked,         // true when team is saved and not in edit mode
   onToggle,
   onSetCaptain,
   registrationOpen,
@@ -21,13 +22,14 @@ export default function PlayerCard({
   const pid        = player._id.toString();
   const mobile     = isMobile();
 
-  const canBeCaptain  = selected && !isViewMode && (!captain || isCaptain);
+  const canBeCaptain  = selected && !isViewMode && !locked && (!captain || isCaptain);
   const showCrownHint = !mobile && hovered && canBeCaptain && !isCaptain;
 
   const handleClick = (e) => {
     if (e.target.closest("[data-crown]"))       return;
     if (e.target.closest("[data-captain-btn]")) return;
     if (isViewMode) { setExpanded(x => !x); return; }
+    if (locked) return;  // no interaction when locked
     if (!disabled) onToggle(pid);
   };
 
@@ -48,7 +50,7 @@ export default function PlayerCard({
         border:       `1px solid ${borderColor}`,
         borderRadius: 10,
         overflow:     "hidden",
-        cursor:       disabled && !isViewMode ? "not-allowed" : "pointer",
+        cursor:       locked ? "default" : disabled && !isViewMode ? "not-allowed" : "pointer",
         opacity:      disabled && !selected && !isViewMode ? 0.4 : 1,
         transition:   "all 0.15s",
         position:     "relative",
