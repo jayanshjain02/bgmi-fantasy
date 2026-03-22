@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getLeaderboard, getUserTeam } from "../utils/api";
+import { getLeaderboard, getUserTeam, getScores } from "../utils/api";
 import { useApi } from "../hooks/useApi";
 import { COLORS } from "../constants/theme";
 
@@ -26,8 +26,10 @@ export default function LeaderboardPage({ username }) {
     if (entry.username === username) return;
     setViewing(entry.username);
     setTeamData(null); setTeamError(""); setTeamLoading(true);
-    try { setTeamData(await getUserTeam(entry.username)); }
-    catch (err) { setTeamError(err.message); }
+    try {
+      const [data, sc] = await Promise.all([getUserTeam(entry.username), getScores()]);
+      setTeamData({ ...data, scores: sc || {} });
+    } catch (err) { setTeamError(err.message); }
     finally { setTeamLoading(false); }
   };
 
@@ -169,15 +171,23 @@ function TeamDrawer({ username, teamData, loading, error, onClose }) {
                   </div>
                   {players.map(p => {
                     const isCaptain = teamData.captain === p._id.toString();
+                    const pid       = p._id.toString();
+                    const total     = teamData.scores?.[pid] || 0;
+                    const finishes  = p.totalFinishes || 0;
+                    const placement = Math.max(0, total - finishes);
                     return (
                     <div key={p._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: isCaptain ? COLORS.accent + "14" : COLORS.card, borderRadius: 4, padding: "8px 12px", marginBottom: 5, borderLeft: `3px solid ${isCaptain ? COLORS.accent : team?.color}` }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                        <span style={{ fontWeight: 500, fontSize: 14 }}>{p.name}</span>
+                        <span style={{ fontWeight: 600, fontSize: 15 }}>{p.name}</span>
                         {isCaptain && <span style={{ fontSize: 9, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, background: COLORS.accent, color: "#0A0A0B", borderRadius: 2, padding: "1px 5px" }}>C</span>}
                       </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <span style={{ fontSize: 11, color: COLORS.muted }}>⚡ {p.totalFinishes}</span>
-                        <span style={{ fontSize: 13, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: isCaptain ? COLORS.accent : COLORS.text }}>{p.price} pts{isCaptain ? " ×2" : ""}</span>
+                      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                        <span style={{ fontSize: 12, color: COLORS.success }}>⚡ {finishes}</span>
+                        <span style={{ fontSize: 12, color: COLORS.accent }}>🏆 {placement}</span>
+                        <span style={{ fontSize: 14, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: isCaptain ? COLORS.accent : COLORS.text, minWidth: 28, textAlign: "right" }}>
+                          {isCaptain ? total * 2 : total}
+                          {isCaptain && <span style={{ fontSize: 10, color: COLORS.accent }}> ×2</span>}
+                        </span>
                       </div>
                     </div>
                     );
