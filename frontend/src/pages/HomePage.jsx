@@ -131,6 +131,11 @@ export default function HomePage({ setPage, settings }) {
           </a>
         </div>
 
+        {/* Disclaimer */}
+                <p style={{ marginTop: 28, textAlign: "center", fontSize: 12, color: COLORS.muted, lineHeight: 1.6, maxWidth: 640, margin: "28px auto 0" }}>
+                  This is an unofficial fan-made fantasy platform, not affiliated with Krafton Inc. or any esports organisation. BGMI and all related marks are property of Krafton Inc. Team names and player identities belong to their respective owners. This platform does not promote betting, gambling, or real-money fantasy gaming — it is purely a free-to-play game made for fun and community engagement.
+                </p>
+
       </div>
     </>
   );
