@@ -79,8 +79,8 @@ export default function HomePage({ setPage, settings }) {
           <p className="heading" style={{ fontSize: 16, fontWeight: 700, marginBottom: 16, color: COLORS.muted, letterSpacing: "0.08em" }}>SCORING SYSTEM</p>
           <div className="home-scoring-grid" style={{ display: "grid", gap: 16 }}>
             <div>
-              <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>KILL POINTS</p>
-              <p style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: COLORS.accent }}>1 pt</span> per kill</p>
+              <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>FINISH POINTS</p>
+              <p style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: COLORS.accent }}>1 pt</span> per finish</p>
               <p style={{ fontSize: 13, color: COLORS.danger, marginTop: 6 }}>-1 pt for 0 finishes in a match</p>
               <p style={{ fontSize: 13, color: COLORS.accent, marginTop: 6 }}>👑 Captain earns <strong>2× points</strong></p>
             </div>
