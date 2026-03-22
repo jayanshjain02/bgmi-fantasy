@@ -158,10 +158,10 @@ export default function PlayerCard({
             </div>
             {expanded && (
               <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${COLORS.border}` }}>
-                <StatRow label="Finish pts"  value={scores?.finishes  || 0} color={COLORS.success} />
-                <StatRow label="Pos pts"   value={scores?.posPts || 0} color={COLORS.accent} />
-                <StatRow label="Price"     value={`${player.price} BP`} color={COLORS.muted} />
-                {isCaptain && <StatRow label="Bonus" value="×2 captain" color={COLORS.accent} />}
+                <StatRow icon="⚡" label="Finishes"  value={scores?.kills || 0}  color={COLORS.success} />
+                <StatRow icon="🏆" label="Placement" value={scores?.posPts || 0} color={COLORS.accent} />
+                <StatRow icon="💰" label="Price"     value={`${player.price} BP`} color={COLORS.muted} />
+                {isCaptain && <StatRow icon="👑" label="Captain bonus" value="×2" color={COLORS.accent} />}
               </div>
             )}
             <p style={{ fontSize: 10, color: COLORS.muted, marginTop: 8, textAlign: "center" }}>
@@ -174,11 +174,14 @@ export default function PlayerCard({
   );
 }
 
-function StatRow({ label, value, color }) {
+function StatRow({ icon, label, value, color }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
-      <span style={{ fontSize: 11, color: COLORS.muted }}>{label}</span>
-      <span style={{ fontSize: 12, fontWeight: 600, color: color || COLORS.text }}>{value}</span>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+      <span style={{ fontSize: 12, color: COLORS.muted, display: "flex", alignItems: "center", gap: 5 }}>
+        {icon && <span style={{ fontSize: 12 }}>{icon}</span>}
+        {label}
+      </span>
+      <span style={{ fontSize: 13, fontWeight: 700, color: color || COLORS.text }}>{value}</span>
     </div>
   );
 }

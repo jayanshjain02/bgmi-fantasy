@@ -25,7 +25,8 @@ export default function StatsPage({ myTeam }) {
   const rows = (players || []).map(p => {
     const pid = p._id.toString();
     const pts = scores?.[pid] || 0;
-    return { ...p, points: pts, posPts: Math.max(0, pts - p.totalFinishes), inMyTeam: myTeam.includes(pid) };
+    const finishes = p.totalFinishes || 0;
+    return { ...p, points: pts, posPts: Math.max(0, pts - finishes), inMyTeam: myTeam.includes(pid) };
   }).sort((a, b) => {
     if (sortBy === "points") return b.points - a.points;
     if (sortBy === "finishes")  return b.totalFinishes - a.totalFinishes;
@@ -91,7 +92,7 @@ export default function StatsPage({ myTeam }) {
               </div>
               <div style={{ display: "flex", gap: 16 }}>
                 <Stat label="TEAM"    value={p.teamId?.short} color={p.teamId?.color} />
-                <Stat label="PRICE"   value={`${p.price} pts`} color={COLORS.accent} />
+                <Stat label="PRICE"   value={`${p.price} BP`} color={COLORS.accent} />
                 <Stat label="FINISHES"   value={p.totalFinishes} />
                 <Stat label="POS PTS" value={p.posPts} />
               </div>

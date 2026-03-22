@@ -156,7 +156,7 @@ function TeamDrawer({ username, teamData, loading, error, onClose }) {
             <>
               <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 14 }}>
                 <span style={{ fontSize: 11, color: COLORS.muted, background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 3, padding: "3px 10px", fontFamily: "'Rajdhani', sans-serif", fontWeight: 600 }}>
-                  {totalPrice} / 100 pts
+                  {totalPrice} / 100 BP
                 </span>
               </div>
 

@@ -116,10 +116,10 @@ export default function TeamBuilder({ registrationOpen }) {
   }, [players, pickerFilter, pickerSearch, pickerSort]);
 
   const playerScores = (pid) => {
-    const base  = scores[pid] || 0;
-    const p     = players.find(x => x._id.toString() === pid);
-    const finishes = p?.totalFinishes || 0;
-    return { finishes, posPts: Math.max(0, base - finishes), total: base };
+    const base    = scores[pid] || 0;
+    const p       = players.find(x => x._id.toString() === pid);
+    const kills   = p?.totalFinishes || 0;
+    return { kills, posPts: Math.max(0, base - kills), total: base };
   };
 
   if (loading) return <Loader />;
