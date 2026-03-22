@@ -155,10 +155,12 @@ function PlayersTab() {
   const [players, setPlayers] = useState([]);
   const [teams,   setTeams]   = useState([]);
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState(null); // player _id being edited
+  const [editing, setEditing] = useState(null);
   const [adding,  setAdding]  = useState(false);
   const [form,    setForm]    = useState({});
   const [msg,     setMsg]     = useState("");
+  const [filterTeam, setFilterTeam] = useState("all");
+  const [sortBy,     setSortBy]     = useState("name");
 
   useEffect(() => {
     Promise.all([getPlayers(), getTeams()])
@@ -209,40 +211,90 @@ function PlayersTab() {
     } catch (err) { setMsg(err.message); }
   };
 
+  // Filter + sort
+  const displayed = players
+    .filter(p => filterTeam === "all" || (p.teamId?._id || p.teamId) === filterTeam)
+    .sort((a, b) => {
+      if (sortBy === "name")  return a.name.localeCompare(b.name);
+      if (sortBy === "price") return b.price - a.price;
+      return 0;
+    });
+
   if (loading) return <p style={{ color: COLORS.muted }}>Loading players...</p>;
 
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-        <h2 className="heading" style={{ fontSize: 22, fontWeight: 700 }}>PLAYERS ({players.length})</h2>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+        <h2 className="heading" style={{ fontSize: 22, fontWeight: 700 }}>PLAYERS ({displayed.length}/{players.length})</h2>
         <button className="btn-accent" style={{ fontSize: 13 }} onClick={startAdd}>+ ADD PLAYER</button>
+      </div>
+
+      {/* Filters row */}
+      <div style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
+        {/* Team filter */}
+        <select
+          value={filterTeam}
+          onChange={e => setFilterTeam(e.target.value)}
+          style={{ width: 180, fontSize: 13, padding: "7px 10px" }}
+        >
+          <option value="all">All Teams</option>
+          {teams.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
+        </select>
+
+        {/* Sort buttons */}
+        <div style={{ display: "flex", gap: 6 }}>
+          {[["name","NAME"],["price","PRICE"]].map(([val, label]) => (
+            <button
+              key={val}
+              onClick={() => setSortBy(val)}
+              className={sortBy === val ? "btn-accent" : "btn-ghost"}
+              style={{ padding: "6px 14px", fontSize: 12 }}
+            >
+              {label} {sortBy === val ? (val === "price" ? "↓" : "A–Z") : ""}
+            </button>
+          ))}
+        </div>
+
+        {/* Active filter chip */}
+        {filterTeam !== "all" && (
+          <button
+            onClick={() => setFilterTeam("all")}
+            style={{ background: COLORS.accent + "22", border: `1px solid ${COLORS.accent + "55"}`, color: COLORS.accent, borderRadius: 4, padding: "5px 12px", fontSize: 12, cursor: "pointer", fontFamily: "'Rajdhani', sans-serif", fontWeight: 700 }}
+          >
+            {teams.find(t => t._id === filterTeam)?.name} ×
+          </button>
+        )}
       </div>
 
       {msg && <p style={{ color: COLORS.success, fontSize: 13, marginBottom: 12 }}>{msg}</p>}
 
-      {/* Add form */}
       {adding && (
         <PlayerForm form={form} setForm={setForm} teams={teams} onSave={saveAdd} onCancel={() => setAdding(false)} title="ADD PLAYER" />
       )}
 
       <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, overflow: "hidden" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 80px 80px 100px", padding: "10px 16px", background: COLORS.surface, borderBottom: `1px solid ${COLORS.border}` }}>
+        <div style={{ display: "grid", gridTemplateColumns: "2fr 1.5fr 80px 80px 100px", padding: "10px 16px", background: COLORS.surface, borderBottom: `1px solid ${COLORS.border}` }}>
           {["PLAYER","TEAM","PRICE","KILLS",""].map(h => (
             <span key={h} style={{ fontSize: 11, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.08em" }}>{h}</span>
           ))}
         </div>
 
-        {players.map(p => (
+        {displayed.length === 0 ? (
+          <p style={{ padding: "20px 16px", color: COLORS.muted, fontSize: 13 }}>No players match the current filter.</p>
+        ) : displayed.map(p => (
           <div key={p._id}>
             {editing === p._id ? (
               <div style={{ padding: "12px 16px", borderBottom: `1px solid ${COLORS.border}22`, background: COLORS.accent + "08" }}>
                 <PlayerForm form={form} setForm={setForm} teams={teams} onSave={saveEdit} onCancel={() => setEditing(null)} title="EDIT PLAYER" inline />
               </div>
             ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 80px 80px 100px", padding: "11px 16px", borderBottom: `1px solid ${COLORS.border}22`, alignItems: "center" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "2fr 1.5fr 80px 80px 100px", padding: "11px 16px", borderBottom: `1px solid ${COLORS.border}22`, alignItems: "center" }}>
                 <span style={{ fontWeight: 500 }}>{p.name}</span>
-                <span style={{ fontSize: 13, color: p.teamId?.color }}>{p.teamId?.short}</span>
-                <span style={{ fontSize: 13, color: COLORS.accent, fontWeight: 600 }}>{p.price}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <div style={{ width: 6, height: 6, borderRadius: "50%", background: p.teamId?.color, flexShrink: 0 }} />
+                  <span style={{ fontSize: 13, color: p.teamId?.color }}>{p.teamId?.name || p.teamId?.short}</span>
+                </div>
+                <span style={{ fontSize: 13, color: COLORS.accent, fontWeight: 600 }}>{p.price} BP</span>
                 <span style={{ fontSize: 13 }}>{p.totalKills}</span>
                 <div style={{ display: "flex", gap: 6 }}>
                   <button className="btn-ghost" style={{ padding: "4px 10px", fontSize: 11 }} onClick={() => startEdit(p)}>EDIT</button>
@@ -440,7 +492,9 @@ function UsersTab() {
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    getAllUsers().then(setUsers).finally(() => setLoading(false));
+    getAllUsers()
+      .then(setUsers)
+      .finally(() => setLoading(false));
   }, []);
 
   const handleDeleteUser = async (username) => {
@@ -448,7 +502,7 @@ function UsersTab() {
     setMsg("");
     try {
       await deleteUser(username);
-      setUsers(prev => prev.filter(u => u.username !== username));
+      setUsers(users.filter(u => u.username !== username));
       setMsg(`${username} has been deleted.`);
     } catch (err) {
       setMsg(err.message);
@@ -460,13 +514,11 @@ function UsersTab() {
     setMsg("");
     try {
       await deleteUserTeam(username);
-      setUsers(prev =>
-        prev.map(u =>
-          u.username === username
-            ? { ...u, teamSaved: false, team: [] }
-            : u
-        )
-      );
+      setUsers(users.map(u =>
+        u.username === username
+          ? { ...u, teamSaved: false, team: [] }
+          : u
+      ));
       setMsg(`${username}'s team has been cleared.`);
     } catch (err) {
       setMsg(err.message);
@@ -487,10 +539,34 @@ function UsersTab() {
         </p>
       )}
 
-      <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, overflow: "hidden" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 100px 120px 120px", padding: "10px 16px", background: COLORS.surface, borderBottom: `1px solid ${COLORS.border}` }}>
+      <div
+        style={{
+          background: COLORS.card,
+          border: `1px solid ${COLORS.border}`,
+          borderRadius: 6,
+          overflow: "hidden"
+        }}
+      >
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "2fr 1fr 100px 120px 120px",
+            padding: "10px 16px",
+            background: COLORS.surface,
+            borderBottom: `1px solid ${COLORS.border}`
+          }}
+        >
           {["USERNAME", "JOINED", "TEAM STATUS", "", ""].map((h, i) => (
-            <span key={i} style={{ fontSize: 11, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.08em" }}>
+            <span
+              key={i}
+              style={{
+                fontSize: 11,
+                color: COLORS.muted,
+                fontFamily: "'Rajdhani', sans-serif",
+                fontWeight: 700,
+                letterSpacing: "0.08em"
+              }}
+            >
               {h}
             </span>
           ))}
@@ -502,7 +578,16 @@ function UsersTab() {
           </p>
         ) : (
           users.map(u => (
-            <div key={u._id} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 100px 120px 120px", padding: "11px 16px", borderBottom: `1px solid ${COLORS.border}22`, alignItems: "center" }}>
+            <div
+              key={u._id}
+              style={{
+                display: "grid",
+                gridTemplateColumns: "2fr 1fr 100px 120px 120px",
+                padding: "11px 16px",
+                borderBottom: `1px solid ${COLORS.border}22`,
+                alignItems: "center"
+              }}
+            >
               <span style={{ fontWeight: 500 }}>{u.username}</span>
               <span style={{ fontSize: 13, color: COLORS.muted }}>
                 {new Date(u.createdAt).toLocaleDateString()}
