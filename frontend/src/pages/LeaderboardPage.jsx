@@ -176,7 +176,7 @@ function TeamDrawer({ username, teamData, loading, error, onClose }) {
                         {isCaptain && <span style={{ fontSize: 9, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, background: COLORS.accent, color: "#0A0A0B", borderRadius: 2, padding: "1px 5px" }}>C</span>}
                       </div>
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <span style={{ fontSize: 11, color: COLORS.muted }}>⚡ {p.totalKills}</span>
+                        <span style={{ fontSize: 11, color: COLORS.muted }}>⚡ {p.totalFinishes}</span>
                         <span style={{ fontSize: 13, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: isCaptain ? COLORS.accent : COLORS.text }}>{p.price} pts{isCaptain ? " ×2" : ""}</span>
                       </div>
                     </div>

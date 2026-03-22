@@ -124,6 +124,12 @@ function TournamentNameEditor({ settings, setSettings }) {
   const [saving, setSaving] = useState(false);
   const [msg,    setMsg]    = useState("");
 
+    useEffect(() => {
+    if (settings?.tournamentName) {
+      setName(settings.tournamentName);
+    }
+  }, [settings]);
+  
   const save = async () => {
     setSaving(true); setMsg("");
     try {
@@ -155,12 +161,10 @@ function PlayersTab() {
   const [players, setPlayers] = useState([]);
   const [teams,   setTeams]   = useState([]);
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState(null);
+  const [editing, setEditing] = useState(null); // player _id being edited
   const [adding,  setAdding]  = useState(false);
   const [form,    setForm]    = useState({});
   const [msg,     setMsg]     = useState("");
-  const [filterTeam, setFilterTeam] = useState("all");
-  const [sortBy,     setSortBy]     = useState("name");
 
   useEffect(() => {
     Promise.all([getPlayers(), getTeams()])
@@ -171,21 +175,21 @@ function PlayersTab() {
   const startEdit = (p) => {
     setEditing(p._id);
     setAdding(false);
-    setForm({ name: p.name, price: p.price, totalKills: p.totalKills, teamId: p.teamId._id || p.teamId });
+    setForm({ name: p.name, price: p.price, totalFinishes: p.totalFinishes, teamId: p.teamId?._id || p.teamId });
     setMsg("");
   };
 
   const startAdd = () => {
     setAdding(true);
     setEditing(null);
-    setForm({ name: "", price: 7, totalKills: 0, teamId: teams[0]?._id || "" });
+    setForm({ name: "", price: 7, totalFinishes: 0, teamId: teams[0]?._id || "" });
     setMsg("");
   };
 
   const saveEdit = async () => {
     setMsg("");
     try {
-      const updated = await updatePlayer(editing, { name: form.name, price: Number(form.price), totalKills: Number(form.totalKills), teamId: form.teamId });
+      const updated = await updatePlayer(editing, { name: form.name, price: Number(form.price), totalFinishes: Number(form.totalFinishes), teamId: form.teamId });
       setPlayers(players.map(p => p._id === editing ? { ...updated, teamId: teams.find(t => t._id === updated.teamId?._id || t._id === updated.teamId) || updated.teamId } : p));
       setEditing(null);
       setMsg("Player updated.");
@@ -195,107 +199,57 @@ function PlayersTab() {
   const saveAdd = async () => {
     setMsg("");
     try {
-      const created = await createPlayer({ name: form.name, price: Number(form.price), totalKills: Number(form.totalKills), teamId: form.teamId });
+      const created = await createPlayer({ name: form.name, price: Number(form.price), totalFinishes: Number(form.totalFinishes), teamId: form.teamId });
       const populated = { ...created, teamId: teams.find(t => t._id === form.teamId) || created.teamId };
-      setPlayers([...players, populated]);
+      setPlayers(prev => [...prev, populated]);
       setAdding(false);
       setMsg("Player added.");
     } catch (err) { setMsg(err.message); }
   };
 
   const remove = async (id) => {
-    if (!confirm("Delete this player?")) return;
+    if (!window.confirm("Delete this player?")) return;
     try {
       await deletePlayer(id);
       setPlayers(players.filter(p => p._id !== id));
     } catch (err) { setMsg(err.message); }
   };
 
-  // Filter + sort
-  const displayed = players
-    .filter(p => filterTeam === "all" || (p.teamId?._id || p.teamId) === filterTeam)
-    .sort((a, b) => {
-      if (sortBy === "name")  return a.name.localeCompare(b.name);
-      if (sortBy === "price") return b.price - a.price;
-      return 0;
-    });
-
   if (loading) return <p style={{ color: COLORS.muted }}>Loading players...</p>;
 
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
-        <h2 className="heading" style={{ fontSize: 22, fontWeight: 700 }}>PLAYERS ({displayed.length}/{players.length})</h2>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
+        <h2 className="heading" style={{ fontSize: 22, fontWeight: 700 }}>PLAYERS ({players.length})</h2>
         <button className="btn-accent" style={{ fontSize: 13 }} onClick={startAdd}>+ ADD PLAYER</button>
-      </div>
-
-      {/* Filters row */}
-      <div style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
-        {/* Team filter */}
-        <select
-          value={filterTeam}
-          onChange={e => setFilterTeam(e.target.value)}
-          style={{ width: 180, fontSize: 13, padding: "7px 10px" }}
-        >
-          <option value="all">All Teams</option>
-          {teams.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
-        </select>
-
-        {/* Sort buttons */}
-        <div style={{ display: "flex", gap: 6 }}>
-          {[["name","NAME"],["price","PRICE"]].map(([val, label]) => (
-            <button
-              key={val}
-              onClick={() => setSortBy(val)}
-              className={sortBy === val ? "btn-accent" : "btn-ghost"}
-              style={{ padding: "6px 14px", fontSize: 12 }}
-            >
-              {label} {sortBy === val ? (val === "price" ? "↓" : "A–Z") : ""}
-            </button>
-          ))}
-        </div>
-
-        {/* Active filter chip */}
-        {filterTeam !== "all" && (
-          <button
-            onClick={() => setFilterTeam("all")}
-            style={{ background: COLORS.accent + "22", border: `1px solid ${COLORS.accent + "55"}`, color: COLORS.accent, borderRadius: 4, padding: "5px 12px", fontSize: 12, cursor: "pointer", fontFamily: "'Rajdhani', sans-serif", fontWeight: 700 }}
-          >
-            {teams.find(t => t._id === filterTeam)?.name} ×
-          </button>
-        )}
       </div>
 
       {msg && <p style={{ color: COLORS.success, fontSize: 13, marginBottom: 12 }}>{msg}</p>}
 
+      {/* Add form */}
       {adding && (
         <PlayerForm form={form} setForm={setForm} teams={teams} onSave={saveAdd} onCancel={() => setAdding(false)} title="ADD PLAYER" />
       )}
 
       <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, overflow: "hidden" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1.5fr 80px 80px 100px", padding: "10px 16px", background: COLORS.surface, borderBottom: `1px solid ${COLORS.border}` }}>
-          {["PLAYER","TEAM","PRICE","KILLS",""].map(h => (
+        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 80px 80px 100px", padding: "10px 16px", background: COLORS.surface, borderBottom: `1px solid ${COLORS.border}` }}>
+          {["PLAYER","TEAM","PRICE","FINISHES",""].map(h => (
             <span key={h} style={{ fontSize: 11, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.08em" }}>{h}</span>
           ))}
         </div>
 
-        {displayed.length === 0 ? (
-          <p style={{ padding: "20px 16px", color: COLORS.muted, fontSize: 13 }}>No players match the current filter.</p>
-        ) : displayed.map(p => (
-          <div key={p._id}>
+        {players.map(p => (
+          <div key={p._id || p.name}>
             {editing === p._id ? (
               <div style={{ padding: "12px 16px", borderBottom: `1px solid ${COLORS.border}22`, background: COLORS.accent + "08" }}>
                 <PlayerForm form={form} setForm={setForm} teams={teams} onSave={saveEdit} onCancel={() => setEditing(null)} title="EDIT PLAYER" inline />
               </div>
             ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "2fr 1.5fr 80px 80px 100px", padding: "11px 16px", borderBottom: `1px solid ${COLORS.border}22`, alignItems: "center" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 80px 80px 100px", padding: "11px 16px", borderBottom: `1px solid ${COLORS.border}22`, alignItems: "center" }}>
                 <span style={{ fontWeight: 500 }}>{p.name}</span>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: "50%", background: p.teamId?.color, flexShrink: 0 }} />
-                  <span style={{ fontSize: 13, color: p.teamId?.color }}>{p.teamId?.name || p.teamId?.short}</span>
-                </div>
-                <span style={{ fontSize: 13, color: COLORS.accent, fontWeight: 600 }}>{p.price} BP</span>
-                <span style={{ fontSize: 13 }}>{p.totalKills}</span>
+                <span style={{ fontSize: 13, color: p.teamId?.color }}>{p.teamId?.short}</span>
+                <span style={{ fontSize: 13, color: COLORS.accent, fontWeight: 600 }}>{p.price}</span>
+                <span style={{ fontSize: 13 }}>{p.totalFinishes}</span>
                 <div style={{ display: "flex", gap: 6 }}>
                   <button className="btn-ghost" style={{ padding: "4px 10px", fontSize: 11 }} onClick={() => startEdit(p)}>EDIT</button>
                   <button className="btn-danger" style={{ padding: "4px 10px", fontSize: 11 }} onClick={() => remove(p._id)}>DEL</button>
@@ -331,8 +285,8 @@ function PlayerForm({ form, setForm, teams, onSave, onCancel, title, inline }) {
           <input type="number" min="1" max="15" value={form.price} onChange={f("price")} />
         </div>
         <div>
-          {!inline && <label>KILLS</label>}
-          <input type="number" min="0" value={form.totalKills} onChange={f("totalKills")} />
+          {!inline && <label>FINISHES</label>}
+          <input type="number" min="0" value={form.totalFinishes} onChange={f("totalFinishes")} />
         </div>
         <div style={{ display: "flex", gap: 6 }}>
           <button className="btn-accent" style={{ padding: "10px 14px", fontSize: 12, flex: 1 }} onClick={onSave}>SAVE</button>
@@ -385,7 +339,7 @@ function MatchesTab() {
           onSubmit={async (data) => {
             try {
               const m = await createMatch(data);
-              setMatches([...matches, m]);
+              setMatches(prev => [...prev, m]);
               setShowForm(false);
               setMsg(`Match #${m.matchNumber} saved.`);
             } catch (err) { setMsg(err.message); }
@@ -417,7 +371,7 @@ function MatchesTab() {
 function MatchEntryForm({ teams, matchNumber, onSubmit }) {
   const [label,    setLabel]    = useState("");
   const [positions, setPos]     = useState(() => Object.fromEntries(teams.map((t, i) => [t._id, i + 1])));
-  const [kills,    setKills]    = useState({});
+  const [finishes,    setFinishes]    = useState({});
   const [players,  setPlayers]  = useState([]);
   const [msg,      setMsg]      = useState("");
 
@@ -427,9 +381,9 @@ function MatchEntryForm({ teams, matchNumber, onSubmit }) {
 
   const handleSubmit = () => {
     const teamResults = teams.map(t => ({ teamId: t._id, position: Number(positions[t._id]) }));
-    const killEntries = Object.entries(kills)
+    const killEntries = Object.entries(finishes)
       .filter(([, k]) => Number(k) > 0)
-      .map(([playerId, k]) => ({ playerId, kills: Number(k) }));
+      .map(([playerId, k]) => ({ playerId, finishes: Number(k) }));
     onSubmit({ matchNumber, label, teamResults, killEntries });
   };
 
@@ -464,12 +418,12 @@ function MatchEntryForm({ teams, matchNumber, onSubmit }) {
       <p style={{ fontSize: 12, color: COLORS.muted, marginBottom: 10, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.06em" }}>KILL ENTRIES (leave blank for 0)</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 20 }}>
         {players.map(p => (
-          <div key={p._id} style={{ background: COLORS.surface, borderRadius: 4, padding: "6px 10px", display: "flex", alignItems: "center", gap: 8 }}>
+          <div key={p._id || p.name} style={{ background: COLORS.surface, borderRadius: 4, padding: "6px 10px", display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ fontSize: 11, color: COLORS.muted, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</span>
             <input
               type="number" min="0"
-              value={kills[p._id] || ""}
-              onChange={e => setKills(prev => ({ ...prev, [p._id]: e.target.value }))}
+              value={finishes[p._id] || ""}
+              onChange={e => setFinishes(prev => ({ ...prev, [p._id]: e.target.value }))}
               style={{ width: 48, padding: "4px 6px", fontSize: 13, textAlign: "center" }}
             />
           </div>
@@ -487,18 +441,16 @@ function MatchEntryForm({ teams, matchNumber, onSubmit }) {
 
 // ── Users Tab ─────────────────────────────────────────────────────────────────
 function UsersTab() {
-  const [users, setUsers] = useState([]);
+  const [users,   setUsers]   = useState([]);
   const [loading, setLoading] = useState(true);
-  const [msg, setMsg] = useState("");
+  const [msg,     setMsg]     = useState("");
 
   useEffect(() => {
-    getAllUsers()
-      .then(setUsers)
-      .finally(() => setLoading(false));
+    getAllUsers().then(setUsers).finally(() => setLoading(false));
   }, []);
 
   const handleDeleteUser = async (username) => {
-    if (!confirm(`Permanently delete ${username}'s account? This cannot be undone.`)) return;
+    if (!window.confirm(`Permanently delete ${username}'s account? This cannot be undone.`)) return;
     setMsg("");
     try {
       await deleteUser(username);
@@ -509,8 +461,9 @@ function UsersTab() {
     }
   };
 
+  // ✅ FIXED: Proper function added
   const handleDeleteTeam = async (username) => {
-    if (!confirm(`Clear ${username}'s saved team? They will need to rebuild it.`)) return;
+    if (!window.confirm(`Clear ${username}'s saved team? They will need to rebuild it.`)) return;
     setMsg("");
     try {
       await deleteUserTeam(username);
@@ -533,99 +486,91 @@ function UsersTab() {
         REGISTERED USERS ({users.length})
       </h2>
 
-      {msg && (
-        <p style={{ color: COLORS.success, fontSize: 13, marginBottom: 12 }}>
-          {msg}
-        </p>
-      )}
+      {msg && <p style={{ color: COLORS.success, fontSize: 13, marginBottom: 12 }}>{msg}</p>}
 
-      <div
-        style={{
-          background: COLORS.card,
-          border: `1px solid ${COLORS.border}`,
-          borderRadius: 6,
-          overflow: "hidden"
-        }}
-      >
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "2fr 1fr 100px 120px 120px",
-            padding: "10px 16px",
-            background: COLORS.surface,
-            borderBottom: `1px solid ${COLORS.border}`
-          }}
-        >
+      <div style={{
+        background: COLORS.card,
+        border: `1px solid ${COLORS.border}`,
+        borderRadius: 6,
+        overflow: "hidden"
+      }}>
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "2fr 1fr 100px 120px 120px",
+          padding: "10px 16px",
+          background: COLORS.surface,
+          borderBottom: `1px solid ${COLORS.border}`
+        }}>
           {["USERNAME", "JOINED", "TEAM STATUS", "", ""].map((h, i) => (
-            <span
-              key={i}
-              style={{
-                fontSize: 11,
-                color: COLORS.muted,
-                fontFamily: "'Rajdhani', sans-serif",
-                fontWeight: 700,
-                letterSpacing: "0.08em"
-              }}
-            >
-              {h}
-            </span>
+            <span key={i} style={{
+              fontSize: 11,
+              color: COLORS.muted,
+              fontFamily: "'Rajdhani', sans-serif",
+              fontWeight: 700,
+              letterSpacing: "0.08em"
+            }}>{h}</span>
           ))}
         </div>
 
         {users.length === 0 ? (
-          <p style={{ padding: 24, color: COLORS.muted, fontSize: 14, textAlign: "center" }}>
+          <p style={{
+            padding: 24,
+            color: COLORS.muted,
+            fontSize: 14,
+            textAlign: "center"
+          }}>
             No users yet.
           </p>
-        ) : (
-          users.map(u => (
-            <div
-              key={u._id}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "2fr 1fr 100px 120px 120px",
-                padding: "11px 16px",
-                borderBottom: `1px solid ${COLORS.border}22`,
-                alignItems: "center"
-              }}
-            >
-              <span style={{ fontWeight: 500 }}>{u.username}</span>
-              <span style={{ fontSize: 13, color: COLORS.muted }}>
-                {new Date(u.createdAt).toLocaleDateString()}
-              </span>
-              <span>
-                {u.teamSaved ? (
-                  <span className="tag" style={{ background: COLORS.success + "22", color: COLORS.success }}>
-                    SAVED
-                  </span>
-                ) : (
-                  <span className="tag" style={{ background: COLORS.border, color: COLORS.muted }}>
-                    PENDING
-                  </span>
-                )}
-              </span>
-              <span>
-                {u.teamSaved && (
-                  <button
-                    className="btn-danger"
-                    style={{ fontSize: 11, padding: "4px 10px" }}
-                    onClick={() => handleDeleteTeam(u.username)}
-                  >
-                    DELETE TEAM
-                  </button>
-                )}
-              </span>
-              <span>
+        ) : users.map(u => (
+          <div key={u._id} style={{
+            display: "grid",
+            gridTemplateColumns: "2fr 1fr 100px 120px 120px",
+            padding: "11px 16px",
+            borderBottom: `1px solid ${COLORS.border}22`,
+            alignItems: "center"
+          }}>
+            <span style={{ fontWeight: 500 }}>{u.username}</span>
+
+            <span style={{ fontSize: 13, color: COLORS.muted }}>
+              {new Date(u.createdAt).toLocaleDateString()}
+            </span>
+
+            <span>
+              {u.teamSaved
+                ? <span className="tag" style={{
+                    background: COLORS.success + "22",
+                    color: COLORS.success
+                  }}>SAVED</span>
+                : <span className="tag" style={{
+                    background: COLORS.border,
+                    color: COLORS.muted
+                  }}>PENDING</span>
+              }
+            </span>
+
+            <span>
+              {u.teamSaved && (
                 <button
                   className="btn-danger"
                   style={{ fontSize: 11, padding: "4px 10px" }}
-                  onClick={() => handleDeleteUser(u.username)}
+                  onClick={() => handleDeleteTeam(u.username)}
                 >
-                  DELETE USER
+                  DELETE TEAM
                 </button>
-              </span>
-            </div>
-          ))
-        )}
+              )}
+            </span>
+
+            <span>
+              <button
+                className="btn-danger"
+                style={{ fontSize: 11, padding: "4px 10px" }}
+                onClick={() => handleDeleteUser(u.username)}
+              >
+                DELETE USER
+              </button>
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );

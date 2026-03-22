@@ -32,7 +32,7 @@ router.post("/", requireAdmin, async (req, res) => {
 // PATCH /api/players/:id — update player details (name, price, stats)
 router.patch("/:id", requireAdmin, async (req, res) => {
   try {
-    const allowed = ["name", "price", "totalKills", "totalMatches", "teamId"];
+    const allowed = ["name", "price", "totalFinishes", "totalMatches", "teamId"];
     const updates = Object.fromEntries(
       Object.entries(req.body).filter(([k]) => allowed.includes(k))
     );

@@ -13,7 +13,7 @@ const teamResultSchema = new mongoose.Schema(
 const killEntrySchema = new mongoose.Schema(
   {
     playerId: { type: mongoose.Schema.Types.ObjectId, ref: "Player", required: true },
-    kills:    { type: Number, required: true, min: 0 },
+    finishes:    { type: Number, required: true, min: 0 },
   },
   { _id: false }
 );

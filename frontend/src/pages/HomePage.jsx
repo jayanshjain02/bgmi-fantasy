@@ -42,7 +42,7 @@ export default function HomePage({ setPage, settings }) {
             BUILD YOUR<br /><span style={{ color: COLORS.accent }}>FANTASY SQUAD</span>
           </h1>
           <p style={{ color: COLORS.muted, fontSize: 16, maxWidth: 480, margin: "0 auto 32px", lineHeight: 1.6 }}>
-            Pick 11 players from 16 competing teams. Earn points from kills and match placements. Rise to the top.
+            Pick 11 players from 16 competing teams. Earn points from finishes and match placements. Rise to the top.
           </p>
 
           {settings?.registrationOpen === false ? (
@@ -63,7 +63,7 @@ export default function HomePage({ setPage, settings }) {
           {[
             { icon: "◈", title: "11 Players",     desc: "Max 2 from the same team" },
             { icon: "◈", title: "100 BP Budget",  desc: "Each player has a price — choose wisely" },
-            { icon: "◈", title: "Live Scoring",   desc: "Kills + placement points per match" },
+            { icon: "◈", title: "Live Scoring",   desc: "Finishes + placement points per match" },
             { icon: "👑", title: "Pick a Captain", desc: "One player earns 2× points — choose wisely" },
           ].map(c => (
             <div key={c.title} style={{ background: COLORS.card, border: `1px solid ${c.title === "Pick a Captain" ? COLORS.accent + "55" : COLORS.border}`, borderRadius: 6, padding: "24px 20px" }}>
@@ -81,7 +81,7 @@ export default function HomePage({ setPage, settings }) {
             <div>
               <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>KILL POINTS</p>
               <p style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: COLORS.accent }}>1 pt</span> per kill</p>
-              <p style={{ fontSize: 13, color: COLORS.danger, marginTop: 6 }}>-1 pt for 0 kills in a match</p>
+              <p style={{ fontSize: 13, color: COLORS.danger, marginTop: 6 }}>-1 pt for 0 finishes in a match</p>
               <p style={{ fontSize: 13, color: COLORS.accent, marginTop: 6 }}>👑 Captain earns <strong>2× points</strong></p>
             </div>
             <div>
@@ -101,7 +101,7 @@ export default function HomePage({ setPage, settings }) {
         {/* Footer links */}
         <div style={{ marginTop: 48, paddingTop: 32, borderTop: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
           <a
-            href="https://www.instagram.com/ig_.ferocity/"
+            href="YOUR_INSTAGRAM_PROFILE_LINK"
             target="_blank"
             rel="noopener noreferrer"
             className="home-footer-link"
@@ -116,7 +116,7 @@ export default function HomePage({ setPage, settings }) {
           </a>
 
           <a
-            href="https://www.instagram.com/channel/AbYgTfwQkGioej6V/?igsh=azI1cDNmMGJrdjk0"
+            href="YOUR_BROADCAST_CHANNEL_LINK"
             target="_blank"
             rel="noopener noreferrer"
             className="home-footer-link"
@@ -132,9 +132,9 @@ export default function HomePage({ setPage, settings }) {
         </div>
 
         {/* Disclaimer */}
-                <p style={{ marginTop: 28, textAlign: "center", fontSize: 12, color: COLORS.muted, lineHeight: 1.6, maxWidth: 640, margin: "28px auto 0" }}>
-                  This is an unofficial fan-made fantasy platform, not affiliated with Krafton Inc. or any esports organisation. BGMI and all related marks are property of Krafton Inc. Team names and player identities belong to their respective owners. This platform does not promote betting, gambling, or real-money fantasy gaming — it is purely a free-to-play game made for fun and community engagement.
-                </p>
+        <p style={{ marginTop: 28, textAlign: "center", fontSize: 12, color: COLORS.muted, lineHeight: 1.6, maxWidth: 640, margin: "28px auto 0" }}>
+          This is an unofficial fan-made fantasy platform, not affiliated with Krafton Inc. or any esports organisation. BGMI and all related marks are property of Krafton Inc. Team names and player identities belong to their respective owners. This platform does not promote betting, gambling, or real-money fantasy gaming — it is purely a free-to-play game made for fun and community engagement.
+        </p>
 
       </div>
     </>

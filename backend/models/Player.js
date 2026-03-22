@@ -6,7 +6,7 @@ const playerSchema = new mongoose.Schema(
     teamId: { type: mongoose.Schema.Types.ObjectId, ref: "Team", required: true },
     price:  { type: Number, required: true, min: 1 },
     // Season aggregate stats (updated by admin after each match)
-    totalKills:   { type: Number, default: 0 },
+    totalFinishes:   { type: Number, default: 0 },
     totalMatches: { type: Number, default: 0 },
   },
   { timestamps: true }

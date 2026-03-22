@@ -120,7 +120,7 @@ export default function PlayerCard({
         {!isViewMode && (
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontSize: 12, color: COLORS.muted }}>⚡ {player.totalKills} kills</span>
+              <span style={{ fontSize: 12, color: COLORS.muted }}>⚡ {player.totalFinishes} finishes</span>
               <span style={{ fontSize: 14, fontFamily: FONTS.heading, fontWeight: 700, color: COLORS.accent }}>{player.price} BP</span>
             </div>
 
@@ -158,7 +158,7 @@ export default function PlayerCard({
             </div>
             {expanded && (
               <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${COLORS.border}` }}>
-                <StatRow label="Kill pts"  value={scores?.kills  || 0} color={COLORS.success} />
+                <StatRow label="Finish pts"  value={scores?.finishes  || 0} color={COLORS.success} />
                 <StatRow label="Pos pts"   value={scores?.posPts || 0} color={COLORS.accent} />
                 <StatRow label="Price"     value={`${player.price} BP`} color={COLORS.muted} />
                 {isCaptain && <StatRow label="Bonus" value="×2 captain" color={COLORS.accent} />}

@@ -5,15 +5,20 @@ import PlayerCard from "../components/PlayerCard";
 import { COLORS, FONTS } from "../constants/theme";
 
 const mq = `
-  .tb-grid { grid-template-columns: repeat(4, 1fr); }
+  .tb-outer  { display: grid; grid-template-columns: 1fr 220px; gap: 24px; align-items: start; }
+  .tb-rules  { display: block; }
+  .tb-grid   { grid-template-columns: repeat(4, 1fr); }
   .tb-topbar { flex-direction: row; align-items: center; }
   .tb-bp-label { font-size: 28px; }
 
-  @media (max-width: 900px) {
-    .tb-grid { grid-template-columns: repeat(3, 1fr) !important; }
+  @media (max-width: 1100px) {
+    .tb-outer  { grid-template-columns: 1fr 200px; }
+    .tb-grid   { grid-template-columns: repeat(3, 1fr) !important; }
   }
-  @media (max-width: 600px) {
-    .tb-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  @media (max-width: 768px) {
+    .tb-outer  { grid-template-columns: 1fr; }
+    .tb-rules  { display: none; }
+    .tb-grid   { grid-template-columns: repeat(2, 1fr) !important; }
     .tb-topbar { flex-direction: column; align-items: stretch; gap: 10px !important; }
     .tb-bp-label { font-size: 22px !important; }
   }
@@ -113,8 +118,8 @@ export default function TeamBuilder({ registrationOpen }) {
   const playerScores = (pid) => {
     const base  = scores[pid] || 0;
     const p     = players.find(x => x._id.toString() === pid);
-    const kills = p?.totalKills || 0;
-    return { kills, posPts: Math.max(0, base - kills), total: base };
+    const finishes = p?.totalFinishes || 0;
+    return { finishes, posPts: Math.max(0, base - finishes), total: base };
   };
 
   if (loading) return <Loader />;
@@ -155,9 +160,9 @@ export default function TeamBuilder({ registrationOpen }) {
   return (
     <>
       <style>{mq}</style>
-      <div style={{ maxWidth: 1000, margin: "0 auto", padding: "24px 20px" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto", padding: "24px 20px" }}>
 
-        {/* Top bar: title + BP left + submit */}
+        {/* Top bar */}
         <div className="tb-topbar" style={{ display: "flex", justifyContent: "space-between", gap: 16, marginBottom: 28 }}>
           <div>
             <h2 className="heading" style={{ fontSize: 22, fontWeight: 700 }}>
@@ -168,7 +173,6 @@ export default function TeamBuilder({ registrationOpen }) {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-            {/* BP left display */}
             <div style={{ textAlign: "right" }}>
               <p style={{ fontSize: 11, color: COLORS.muted, fontFamily: FONTS.heading, fontWeight: 700, letterSpacing: "0.08em", marginBottom: 2 }}>BP LEFT</p>
               <p className="tb-bp-label heading" style={{ fontWeight: 700, color: budgetLeft < 10 ? COLORS.danger : COLORS.accent, lineHeight: 1 }}>
@@ -176,25 +180,19 @@ export default function TeamBuilder({ registrationOpen }) {
               </p>
             </div>
 
-            {/* Submit button */}
             <div style={{ textAlign: "center" }}>
               <button
                 onClick={handleSave}
                 disabled={!submitState.ok || saving}
                 style={{
-                  background:  submitState.ok ? COLORS.accent : COLORS.surface,
-                  color:       submitState.ok ? "#0A0A0B" : COLORS.muted,
-                  border:      `1px solid ${submitState.ok ? COLORS.accent : COLORS.border}`,
-                  borderRadius: 6,
-                  padding:     "12px 24px",
-                  fontFamily:  FONTS.heading,
-                  fontWeight:  700,
-                  fontSize:    13,
+                  background:   submitState.ok ? COLORS.accent : COLORS.surface,
+                  color:        submitState.ok ? "#0A0A0B" : COLORS.muted,
+                  border:       `1px solid ${submitState.ok ? COLORS.accent : COLORS.border}`,
+                  borderRadius: 6, padding: "12px 24px",
+                  fontFamily:   FONTS.heading, fontWeight: 700, fontSize: 13,
                   letterSpacing: "0.05em",
-                  cursor:      submitState.ok ? "pointer" : "not-allowed",
-                  transition:  "all 0.15s",
-                  whiteSpace:  "nowrap",
-                  minWidth:    180,
+                  cursor:       submitState.ok ? "pointer" : "not-allowed",
+                  transition:   "all 0.15s", whiteSpace: "nowrap", minWidth: 180,
                 }}
               >
                 {saving ? "SAVING..." : submitState.label}
@@ -206,49 +204,62 @@ export default function TeamBuilder({ registrationOpen }) {
           </div>
         </div>
 
-        {/* Player grid */}
-        <div className="tb-grid" style={{ display: "grid", gap: 16, marginBottom: 20 }}>
-          {selectedPlayers.map(p => (
-            <PlayerCard
-              key={p._id}
-              player={p}
-              selected
-              isCaptain={captain === p._id.toString()}
-              disabled={false}
-              onToggle={toggle}
-              onSetCaptain={(pid) => { setCaptain(pid); setSaved(false); }}
-              captain={captain}
-              registrationOpen={registrationOpen}
-            />
-          ))}
-
-          {/* Empty slots */}
-          {Array.from({ length: 11 - myTeam.length }).map((_, i) => (
-            <div
-              key={`empty-${i}`}
-              onClick={() => setShowPicker(true)}
-              style={{
-                background:     COLORS.card,
-                border:         `1.5px dashed ${COLORS.border}`,
-                borderRadius:   10,
-                minHeight:      180,
-                display:        "flex",
-                flexDirection:  "column",
-                alignItems:     "center",
-                justifyContent: "center",
-                cursor:         "pointer",
-                gap:            10,
-                transition:     "border-color 0.15s, background 0.15s",
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = COLORS.accent; e.currentTarget.style.background = COLORS.accent + "08"; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.background = COLORS.card; }}
-            >
-              <div style={{ width: 40, height: 40, borderRadius: "50%", border: `1.5px dashed ${COLORS.muted}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <span style={{ fontSize: 22, color: COLORS.muted, lineHeight: 1 }}>+</span>
-              </div>
-              <span style={{ fontSize: 12, color: COLORS.muted, fontFamily: FONTS.heading, fontWeight: 600, letterSpacing: "0.06em" }}>ADD PLAYER</span>
+        {/* Two-column: grid + rules sidebar */}
+        <div className="tb-outer">
+          {/* Left: player grid */}
+          <div>
+            <div className="tb-grid" style={{ display: "grid", gap: 16, marginBottom: 20 }}>
+              {selectedPlayers.map(p => (
+                <PlayerCard
+                  key={p._id} player={p} selected
+                  isCaptain={captain === p._id.toString()}
+                  disabled={false} onToggle={toggle}
+                  onSetCaptain={(pid) => { setCaptain(pid); setSaved(false); }}
+                  captain={captain} registrationOpen={registrationOpen}
+                />
+              ))}
+              {Array.from({ length: 11 - myTeam.length }).map((_, i) => (
+                <div key={`empty-${i}`} onClick={() => setShowPicker(true)} style={{ background: COLORS.card, border: `1.5px dashed ${COLORS.border}`, borderRadius: 10, minHeight: 180, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer", gap: 10, transition: "border-color 0.15s, background 0.15s" }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = COLORS.accent; e.currentTarget.style.background = COLORS.accent + "08"; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.background = COLORS.card; }}
+                >
+                  <div style={{ width: 40, height: 40, borderRadius: "50%", border: `1.5px dashed ${COLORS.muted}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <span style={{ fontSize: 22, color: COLORS.muted, lineHeight: 1 }}>+</span>
+                  </div>
+                  <span style={{ fontSize: 12, color: COLORS.muted, fontFamily: FONTS.heading, fontWeight: 600, letterSpacing: "0.06em" }}>ADD PLAYER</span>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
+
+          {/* Right: rules sidebar (desktop only) */}
+          <div className="tb-rules" style={{ position: "sticky", top: 80 }}>
+            <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "18px 16px" }}>
+              <p className="heading" style={{ fontSize: 14, fontWeight: 700, letterSpacing: "0.08em", color: COLORS.muted, marginBottom: 14 }}>RULES</p>
+
+              <Rule icon="👥" text="Max 2 players from the same team" />
+              <Rule icon="💰" text="Total cost must not exceed 100 BP" />
+              <Rule icon="👑" text="Hover over a player card to set your captain at the top-left corner" />
+
+              <div style={{ borderTop: `1px solid ${COLORS.border}`, margin: "14px 0" }} />
+
+              <p className="heading" style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.08em", color: COLORS.muted, marginBottom: 10 }}>SCORING</p>
+
+              <Rule icon="🎯" text="1 pt per finish" />
+              <Rule icon="⚠️" text="-1 pt for 0 finishes in a match" />
+              <Rule icon="👑" text="Captain earns 2× points" />
+
+              <div style={{ borderTop: `1px solid ${COLORS.border}`, margin: "14px 0" }} />
+
+              <p className="heading" style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", color: COLORS.muted, marginBottom: 8 }}>PLACEMENT</p>
+              {[["1st","5 pts"],["2nd","4 pts"],["3–4th","3 pts"],["5–8th","2 pts"],["9–12th","1 pt"],["13–16th","0 pts"]].map(([pos, pts]) => (
+                <div key={pos} style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
+                  <span style={{ fontSize: 12, color: COLORS.muted }}>{pos}</span>
+                  <span style={{ fontSize: 12, fontFamily: FONTS.heading, fontWeight: 700, color: pts === "0 pts" ? COLORS.muted : COLORS.accent }}>{pts}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
       </div>
@@ -337,7 +348,7 @@ function DesktopPicker({ players, allPlayers, teams, myTeam, budgetLeft, budgetU
                 </div>
                 <div style={{ textAlign: "right", flexShrink: 0 }}>
                   <p style={{ fontSize: 17, fontFamily: FONTS.heading, fontWeight: 700, color: COLORS.accent }}>{p.price} BP</p>
-                  <p style={{ fontSize: 13, color: COLORS.muted, marginTop: 2 }}>⚡ {p.totalKills} kills</p>
+                  <p style={{ fontSize: 13, color: COLORS.muted, marginTop: 2 }}>⚡ {p.totalFinishes} finishes</p>
                 </div>
                 {selected
                   ? <div style={{ width: 26, height: 26, borderRadius: "50%", background: COLORS.accent, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><span style={{ color: "#0A0A0B", fontSize: 13, fontWeight: 700 }}>✓</span></div>
@@ -454,7 +465,7 @@ function MobilePicker({ players, allPlayers, teams, myTeam, budgetLeft, budgetUs
                             </div>
                             <div style={{ textAlign: "right", marginRight: 8 }}>
                               <p style={{ fontSize: 15, fontFamily: FONTS.heading, fontWeight: 700, color: COLORS.accent }}>{p.price} BP</p>
-                              <p style={{ fontSize: 12, color: COLORS.muted }}>⚡ {p.totalKills}</p>
+                              <p style={{ fontSize: 12, color: COLORS.muted }}>⚡ {p.totalFinishes}</p>
                             </div>
                             {selected
                               ? <div style={{ width: 24, height: 24, borderRadius: "50%", background: COLORS.accent, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><span style={{ color: "#0A0A0B", fontSize: 12, fontWeight: 700 }}>✓</span></div>
@@ -478,6 +489,15 @@ function MobilePicker({ players, allPlayers, teams, myTeam, budgetLeft, budgetUs
         </div>
       </div>
     </>
+  );
+}
+
+function Rule({ icon, text }) {
+  return (
+    <div style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "flex-start" }}>
+      <span style={{ fontSize: 13, flexShrink: 0, marginTop: 1 }}>{icon}</span>
+      <span style={{ fontSize: 12, color: COLORS.text, lineHeight: 1.5 }}>{text}</span>
+    </div>
   );
 }
 

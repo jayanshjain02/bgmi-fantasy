@@ -25,10 +25,10 @@ export default function StatsPage({ myTeam }) {
   const rows = (players || []).map(p => {
     const pid = p._id.toString();
     const pts = scores?.[pid] || 0;
-    return { ...p, points: pts, posPts: Math.max(0, pts - p.totalKills), inMyTeam: myTeam.includes(pid) };
+    return { ...p, points: pts, posPts: Math.max(0, pts - p.totalFinishes), inMyTeam: myTeam.includes(pid) };
   }).sort((a, b) => {
     if (sortBy === "points") return b.points - a.points;
-    if (sortBy === "kills")  return b.totalKills - a.totalKills;
+    if (sortBy === "finishes")  return b.totalFinishes - a.totalFinishes;
     return b.price - a.price;
   });
 
@@ -40,7 +40,7 @@ export default function StatsPage({ myTeam }) {
         <div className="stats-header" style={{ alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
           <h2 className="heading" style={{ fontSize: 22, fontWeight: 700 }}>PLAYER STATS</h2>
           <div style={{ display: "flex", gap: 6 }}>
-            {["points", "kills", "price"].map(s => (
+            {["points", "finishes", "price"].map(s => (
               <button key={s} onClick={() => setSortBy(s)} className={sortBy === s ? "btn-accent" : "btn-ghost"} style={{ padding: "6px 12px", fontSize: 11 }}>
                 {s.toUpperCase()}
               </button>
@@ -51,7 +51,7 @@ export default function StatsPage({ myTeam }) {
         {/* Desktop table */}
         <div className="stats-table" style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, overflow: "hidden" }}>
           <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 80px 80px 80px 80px", padding: "10px 16px", borderBottom: `1px solid ${COLORS.border}`, background: COLORS.surface }}>
-            {["PLAYER","TEAM","PRICE","KILLS","POS PTS","TOTAL"].map(h => (
+            {["PLAYER","TEAM","PRICE","FINISHES","POS PTS","TOTAL"].map(h => (
               <span key={h} style={{ fontSize: 11, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.08em" }}>{h}</span>
             ))}
           </div>
@@ -67,7 +67,7 @@ export default function StatsPage({ myTeam }) {
                 <span style={{ fontSize: 13, color: p.teamId?.color }}>{p.teamId?.short}</span>
               </div>
               <span style={{ fontSize: 13, color: COLORS.accent, fontWeight: 600 }}>{p.price}</span>
-              <span style={{ fontSize: 13 }}>{p.totalKills}</span>
+              <span style={{ fontSize: 13 }}>{p.totalFinishes}</span>
               <span style={{ fontSize: 13 }}>{p.posPts}</span>
               <span style={{ fontSize: 14, fontWeight: 700, color: p.inMyTeam ? COLORS.accent : COLORS.text }}>{p.points}</span>
             </div>
@@ -92,7 +92,7 @@ export default function StatsPage({ myTeam }) {
               <div style={{ display: "flex", gap: 16 }}>
                 <Stat label="TEAM"    value={p.teamId?.short} color={p.teamId?.color} />
                 <Stat label="PRICE"   value={`${p.price} pts`} color={COLORS.accent} />
-                <Stat label="KILLS"   value={p.totalKills} />
+                <Stat label="FINISHES"   value={p.totalFinishes} />
                 <Stat label="POS PTS" value={p.posPts} />
               </div>
             </div>

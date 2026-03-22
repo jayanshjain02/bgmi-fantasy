@@ -13,7 +13,7 @@ export function positionPoints(pos) {
 
 /**
  * Given all matches and all players, computes base fantasy points per player.
- * Includes: placement points + kill points - 1 per match with 0 kills.
+ * Includes: placement points + kill points - 1 per match with 0 finishes.
  * Returns Map<playerId(string), points>
  */
 export function computeAllPlayerPoints(matches, players) {
@@ -27,10 +27,10 @@ export function computeAllPlayerPoints(matches, players) {
       teamPos.set(tr.teamId.toString(), tr.position);
     }
 
-    // Build kill lookup: playerId → kills this match
+    // Build kill lookup: playerId → finishes this match
     const killMap = new Map();
     for (const ke of match.killEntries) {
-      killMap.set(ke.playerId.toString(), ke.kills);
+      killMap.set(ke.playerId.toString(), ke.finishes);
     }
 
     // Award placement points + kill points + 0-kill penalty
@@ -41,11 +41,11 @@ export function computeAllPlayerPoints(matches, players) {
 
       let earned = positionPoints(pos);
 
-      const kills = killMap.get(id) || 0;
-      earned += kills;
+      const finishes = killMap.get(id) || 0;
+      earned += finishes;
 
-      // -1 point if player got 0 kills in this match
-      if (kills === 0) earned -= 1;
+      // -1 point if player got 0 finishes in this match
+      if (finishes === 0) earned -= 1;
 
       points.set(id, (points.get(id) || 0) + earned);
     }
