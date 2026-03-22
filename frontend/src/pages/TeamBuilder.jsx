@@ -5,22 +5,26 @@ import PlayerCard from "../components/PlayerCard";
 import { COLORS, FONTS } from "../constants/theme";
 
 const mq = `
-  .tb-outer  { display: grid; grid-template-columns: 1fr 220px; gap: 24px; align-items: start; }
-  .tb-rules  { display: block; }
-  .tb-grid   { grid-template-columns: repeat(4, 1fr); }
-  .tb-topbar { flex-direction: row; align-items: center; }
-  .tb-bp-label { font-size: 28px; }
+  .tb-outer      { display: grid; grid-template-columns: 1fr 220px; gap: 24px; align-items: start; }
+  .tb-rules      { display: block; }
+  .tb-grid       { grid-template-columns: repeat(4, 1fr); }
+  .tb-topbar     { flex-direction: row; align-items: center; }
+  .tb-bp-label   { font-size: 28px; }
+  .tb-stats-row  { flex-direction: row; gap: 20px; }
+  .tb-submit-btn { min-width: 180px; }
 
   @media (max-width: 1100px) {
     .tb-outer  { grid-template-columns: 1fr 200px; }
     .tb-grid   { grid-template-columns: repeat(3, 1fr) !important; }
   }
   @media (max-width: 768px) {
-    .tb-outer  { grid-template-columns: 1fr; }
-    .tb-rules  { display: none; }
-    .tb-grid   { grid-template-columns: repeat(2, 1fr) !important; }
-    .tb-topbar { flex-direction: column; align-items: stretch; gap: 10px !important; }
-    .tb-bp-label { font-size: 22px !important; }
+    .tb-outer      { grid-template-columns: 1fr; }
+    .tb-rules      { display: none; }
+    .tb-grid       { grid-template-columns: repeat(2, 1fr) !important; }
+    .tb-topbar     { flex-direction: column; align-items: stretch; gap: 10px !important; }
+    .tb-bp-label   { font-size: 20px !important; }
+    .tb-stats-row  { flex-direction: row; gap: 12px; justify-content: space-between; }
+    .tb-submit-btn { min-width: unset !important; width: 100%; }
   }
 `;
 
@@ -142,13 +146,32 @@ export default function TeamBuilder({ registrationOpen }) {
       );
     }
     const selectedPlayers = players.filter(p => myTeam.includes(p._id.toString()));
+    const viewTotalPts = myTeam.reduce((sum, pid) => {
+      const sc = scores[pid];
+      if (!sc || typeof sc !== "object") return sum;
+      return sum + (captain === pid ? sc.total * 2 : sc.total);
+    }, 0);
     return (
       <>
         <style>{mq}</style>
-        <div style={{ maxWidth: 1000, margin: "0 auto", padding: "24px 20px" }}>
-          <h2 className="heading" style={{ fontSize: 22, fontWeight: 700, marginBottom: 6 }}>MY SQUAD</h2>
-          <p style={{ color: COLORS.muted, fontSize: 13, marginBottom: 20 }}>Tap a player card to see their points breakdown</p>
-          <div className="tb-grid" style={{ display: "grid", gap: 16 }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto", padding: "16px 16px 24px" }}>
+          {/* View mode header */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+            <div>
+              <h2 className="heading" style={{ fontSize: 20, fontWeight: 700 }}>MY SQUAD</h2>
+              <p style={{ color: COLORS.muted, fontSize: 13, marginTop: 2 }}>Tap a card to see points breakdown</p>
+            </div>
+            <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: 10, color: COLORS.muted, fontFamily: FONTS.heading, fontWeight: 700, letterSpacing: "0.08em", marginBottom: 1 }}>TOTAL PTS</p>
+                <p style={{ fontSize: 24, fontWeight: 700, fontFamily: FONTS.heading, color: viewTotalPts > 0 ? COLORS.success : COLORS.muted, lineHeight: 1 }}>{viewTotalPts}</p>
+              </div>
+              <div style={{ background: COLORS.danger + "22", border: `1px solid ${COLORS.danger}55`, borderRadius: 4, padding: "6px 14px" }}>
+                <p style={{ fontSize: 12, color: COLORS.danger, fontFamily: FONTS.heading, fontWeight: 700, letterSpacing: "0.06em" }}>REGISTRATION CLOSED</p>
+              </div>
+            </div>
+          </div>
+          <div className="tb-grid" style={{ display: "grid", gap: 12 }}>
             {selectedPlayers.map(p => (
               <PlayerCard key={p._id} player={p} selected isCaptain={captain === p._id.toString()}
                 disabled={false} onToggle={() => {}} onSetCaptain={() => {}}
@@ -178,7 +201,7 @@ export default function TeamBuilder({ registrationOpen }) {
             <p style={{ fontSize: 13, color: COLORS.muted, marginTop: 3 }}>{myTeam.length}/11 players selected</p>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          <div className="tb-stats-row" style={{ display: "flex", alignItems: "center" }}>
             {/* Total fantasy pts */}
             <div style={{ textAlign: "right" }}>
               <p style={{ fontSize: 11, color: COLORS.muted, fontFamily: FONTS.heading, fontWeight: 700, letterSpacing: "0.08em", marginBottom: 2 }}>TOTAL PTS</p>
@@ -198,6 +221,7 @@ export default function TeamBuilder({ registrationOpen }) {
               <button
                 onClick={handleSave}
                 disabled={!submitState.ok || saving}
+                className="tb-submit-btn"
                 style={{
                   background:   submitState.ok ? COLORS.accent : COLORS.surface,
                   color:        submitState.ok ? "#0A0A0B" : COLORS.muted,
@@ -206,13 +230,13 @@ export default function TeamBuilder({ registrationOpen }) {
                   fontFamily:   FONTS.heading, fontWeight: 700, fontSize: 13,
                   letterSpacing: "0.05em",
                   cursor:       submitState.ok ? "pointer" : "not-allowed",
-                  transition:   "all 0.15s", whiteSpace: "nowrap", minWidth: 180,
+                  transition:   "all 0.15s", whiteSpace: "nowrap",
                 }}
               >
                 {saving ? "SAVING..." : submitState.label}
               </button>
               {submitError && (
-                <p style={{ fontSize: 11, color: COLORS.danger, marginTop: 5, maxWidth: 180 }}>{submitError}</p>
+                <p style={{ fontSize: 11, color: COLORS.danger, marginTop: 5 }}>{submitError}</p>
               )}
             </div>
           </div>

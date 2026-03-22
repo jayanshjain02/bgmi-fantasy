@@ -8,10 +8,14 @@ const MEDAL = { 1: "#F5A623", 2: "#C0C0C0", 3: "#CD7F32" };
 const mq = `
   .podium-grid   { display: grid; }
   .drawer-panel  { width: 380px; top: 0; bottom: 0; right: 0; border-radius: 0; }
+  .drawer-header { padding: 16px 20px; }
+  .drawer-body   { padding: 16px 20px; }
 
   @media (max-width: 640px) {
     .podium-grid  { display: none; }
-    .drawer-panel { width: 100% !important; top: auto !important; bottom: 60px !important; border-radius: 12px 12px 0 0 !important; max-height: 80vh; overflow-y: auto; }
+    .drawer-panel { width: 100% !important; top: auto !important; bottom: 60px !important; border-radius: 14px 14px 0 0 !important; max-height: 82vh; overflow-y: auto; }
+    .drawer-header { padding: 12px 16px; }
+    .drawer-body   { padding: 12px 16px; }
   }
 `;
 
@@ -135,13 +139,18 @@ function TeamDrawer({ username, teamData, loading, error, onClose }) {
         zIndex: 201, display: "flex", flexDirection: "column",
         animation: "slideIn 0.2s ease",
       }}>
-        <style>{`@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }`}</style>
+        <style>{`
+          @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+          @media (max-width: 640px) {
+            @keyframes slideIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
+          }
+        `}</style>
 
-        {/* Drag handle (mobile only) */}
-        <div style={{ width: 36, height: 4, background: COLORS.border, borderRadius: 2, margin: "12px auto 0" }} />
+        {/* Drag handle — visible on mobile only */}
+        <div style={{ width: 36, height: 4, background: COLORS.border, borderRadius: 2, margin: "10px auto 0", flexShrink: 0 }} />
 
         {/* Header */}
-        <div style={{ padding: "16px 20px", borderBottom: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div className="drawer-header" style={{ borderBottom: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
           <div>
             <p style={{ fontSize: 10, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.08em", marginBottom: 3 }}>VIEWING SQUAD</p>
             <p className="heading" style={{ fontSize: 20, fontWeight: 700 }}><span style={{ color: COLORS.accent }}>{username}</span></p>
@@ -150,7 +159,7 @@ function TeamDrawer({ username, teamData, loading, error, onClose }) {
         </div>
 
         {/* Body */}
-        <div style={{ flex: 1, overflowY: "auto", padding: "16px 20px" }}>
+        <div className="drawer-body" style={{ flex: 1, overflowY: "auto" }}>
           {loading && <p style={{ color: COLORS.muted, textAlign: "center", paddingTop: 32 }}>Loading squad...</p>}
           {error   && <p style={{ color: COLORS.danger, textAlign: "center", paddingTop: 32 }}>{error}</p>}
 
