@@ -116,11 +116,17 @@ export default function TeamBuilder({ registrationOpen }) {
   }, [players, pickerFilter, pickerSearch, pickerSort]);
 
   const playerScores = (pid) => {
-    const base    = scores[pid] || 0;
-    const p       = players.find(x => x._id.toString() === pid);
-    const kills   = p?.totalFinishes || 0;
-    return { kills, posPts: Math.max(0, base - kills), total: base };
+    const sc = scores[pid];
+    if (!sc || typeof sc !== "object") return { finishes: 0, placement: 0, penalty: 0, total: 0 };
+    return { finishes: sc.finishes, placement: sc.placement, penalty: sc.penalty, total: sc.total };
   };
+
+  // Total fantasy pts for the current squad (with captain 2x)
+  const totalFantasyPts = myTeam.reduce((sum, pid) => {
+    const sc = scores[pid];
+    if (!sc || typeof sc !== "object") return sum;
+    return sum + (captain === pid ? sc.total * 2 : sc.total);
+  }, 0);
 
   if (loading) return <Loader />;
 
@@ -173,6 +179,14 @@ export default function TeamBuilder({ registrationOpen }) {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+            {/* Total fantasy pts */}
+            <div style={{ textAlign: "right" }}>
+              <p style={{ fontSize: 11, color: COLORS.muted, fontFamily: FONTS.heading, fontWeight: 700, letterSpacing: "0.08em", marginBottom: 2 }}>TOTAL PTS</p>
+              <p className="tb-bp-label heading" style={{ fontWeight: 700, color: totalFantasyPts > 0 ? COLORS.success : COLORS.muted, lineHeight: 1 }}>
+                {totalFantasyPts}
+              </p>
+            </div>
+
             <div style={{ textAlign: "right" }}>
               <p style={{ fontSize: 11, color: COLORS.muted, fontFamily: FONTS.heading, fontWeight: 700, letterSpacing: "0.08em", marginBottom: 2 }}>BP LEFT</p>
               <p className="tb-bp-label heading" style={{ fontWeight: 700, color: budgetLeft < 10 ? COLORS.danger : COLORS.accent, lineHeight: 1 }}>
@@ -216,6 +230,7 @@ export default function TeamBuilder({ registrationOpen }) {
                   disabled={false} onToggle={toggle}
                   onSetCaptain={(pid) => { setCaptain(pid); setSaved(false); }}
                   captain={captain} registrationOpen={registrationOpen}
+                  scores={playerScores(p._id.toString())}
                 />
               ))}
               {Array.from({ length: 11 - myTeam.length }).map((_, i) => (

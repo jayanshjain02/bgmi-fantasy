@@ -121,8 +121,8 @@ export default function PlayerCard({
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
               <div style={{ display: "flex", gap: 10 }}>
-                <span style={{ fontSize: 12, color: COLORS.success }}>⚡ {player.totalFinishes}</span>
-                <span style={{ fontSize: 12, color: COLORS.accent }}>🏆 {scores?.posPts ?? 0}</span>
+                <span style={{ fontSize: 12, color: COLORS.success }}>⚡ {scores?.finishes ?? player.totalFinishes}</span>
+                <span style={{ fontSize: 12, color: COLORS.accent }}>🏆 {scores?.placement ?? 0}</span>
               </div>
               <span style={{ fontSize: 14, fontFamily: FONTS.heading, fontWeight: 700, color: COLORS.accent }}>{player.price} BP</span>
             </div>
@@ -161,10 +161,11 @@ export default function PlayerCard({
             </div>
             {expanded && (
               <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${COLORS.border}` }}>
-                <StatRow icon="⚡" label="Finishes"  value={scores?.kills || 0}  color={COLORS.success} />
-                <StatRow icon="🏆" label="Placement" value={scores?.posPts || 0} color={COLORS.accent} />
-                <StatRow icon="💰" label="Price"     value={`${player.price} BP`} color={COLORS.muted} />
-                {isCaptain && <StatRow icon="👑" label="Captain bonus" value="×2" color={COLORS.accent} />}
+                <StatRow icon="⚡" label="Finishes"  value={scores?.finishes  || 0} color={COLORS.success} />
+                <StatRow icon="🏆" label="Placement" value={scores?.placement || 0} color={COLORS.accent} />
+                {(scores?.penalty || 0) < 0 && <StatRow icon="⚠️" label="0-finish penalty" value={scores.penalty} color={COLORS.danger} />}
+                <StatRow icon="💰" label="Price"     value={`${player.price} BP`}   color={COLORS.muted} />
+                {isCaptain && <StatRow icon="👑" label="Captain bonus" value="×2"   color={COLORS.accent} />}
               </div>
             )}
             <p style={{ fontSize: 10, color: COLORS.muted, marginTop: 8, textAlign: "center" }}>

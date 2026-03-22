@@ -29,6 +29,7 @@ router.get("/scores", async (req, res) => {
     ]);
 
     const pointsMap = computeAllPlayerPoints(matches, players);
+    // Convert Map to plain object: { [playerId]: { total, finishes, placement, penalty } }
     const scores = Object.fromEntries(pointsMap);
     res.json(scores);
   } catch (err) {

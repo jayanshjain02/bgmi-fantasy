@@ -12,59 +12,51 @@ export function positionPoints(pos) {
 }
 
 /**
- * Given all matches and all players, computes base fantasy points per player.
- * Includes: placement points + kill points - 1 per match with 0 finishes.
- * Returns Map<playerId(string), points>
+ * Given all matches and all players, computes detailed fantasy points per player.
+ * Returns Map<playerId(string), { total, finishes, placement, penalty }>
  */
 export function computeAllPlayerPoints(matches, players) {
   const points = new Map();
-  players.forEach(p => points.set(p._id.toString(), 0));
+  players.forEach(p => points.set(p._id.toString(), { total: 0, finishes: 0, placement: 0, penalty: 0 }));
 
   for (const match of matches) {
-    // Build position lookup: teamId → position
     const teamPos = new Map();
     for (const tr of match.teamResults) {
       teamPos.set(tr.teamId.toString(), tr.position);
     }
 
-    // Build kill lookup: playerId → finishes this match
     const killMap = new Map();
     for (const ke of match.killEntries) {
       killMap.set(ke.playerId.toString(), ke.finishes);
     }
 
-    // Award placement points + kill points + 0-kill penalty
     for (const player of players) {
       const id  = player._id.toString();
       const pos = teamPos.get(player.teamId.toString());
       if (pos === undefined) continue;
 
-      let earned = positionPoints(pos);
+      const posPts    = positionPoints(pos);
+      const finishes  = killMap.get(id) || 0;
+      const penalty   = finishes === 0 ? -1 : 0;
+      const earned    = posPts + finishes + penalty;
 
-      const finishes = killMap.get(id) || 0;
-      earned += finishes;
-
-      // -1 point if player got 0 finishes in this match
-      if (finishes === 0) earned -= 1;
-
-      points.set(id, (points.get(id) || 0) + earned);
+      const prev = points.get(id) || { total: 0, finishes: 0, placement: 0, penalty: 0 };
+      points.set(id, {
+        total:     prev.total     + earned,
+        finishes:  prev.finishes  + finishes,
+        placement: prev.placement + posPts,
+        penalty:   prev.penalty   + penalty,
+      });
     }
   }
 
   return points;
 }
 
-/**
- * Calculates total score for a user's team.
- * Captain's points are doubled (2x multiplier).
- *
- * @param {string[]} playerIds  - Array of player ID strings
- * @param {Map}      pointsMap  - Map of playerId → base points
- * @param {string}   captainId  - Player ID of the captain
- */
 export function calcTeamScore(playerIds, pointsMap, captainId = null) {
   return playerIds.reduce((sum, id) => {
-    const base = pointsMap.get(id) || 0;
+    const entry = pointsMap.get(id);
+    const base  = entry ? entry.total : 0;
     const multiplier = captainId && id === captainId.toString() ? 2 : 1;
     return sum + base * multiplier;
   }, 0);

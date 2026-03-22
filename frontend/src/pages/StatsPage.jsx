@@ -23,10 +23,9 @@ export default function StatsPage({ myTeam }) {
   if (pLoading || sLoading) return <Loader />;
 
   const rows = (players || []).map(p => {
-    const pid = p._id.toString();
-    const pts = scores?.[pid] || 0;
-    const finishes = p.totalFinishes || 0;
-    return { ...p, points: pts, posPts: Math.max(0, pts - finishes), inMyTeam: myTeam.includes(pid) };
+    const pid   = p._id.toString();
+    const sc    = scores?.[pid] || { total: 0, finishes: 0, placement: 0, penalty: 0 };
+    return { ...p, points: sc.total, posPts: sc.placement, penalty: sc.penalty, inMyTeam: myTeam.includes(pid) };
   }).sort((a, b) => {
     if (sortBy === "points") return b.points - a.points;
     if (sortBy === "finishes")  return b.totalFinishes - a.totalFinishes;
