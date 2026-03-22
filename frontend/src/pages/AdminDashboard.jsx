@@ -700,7 +700,20 @@ function AdminTeamDrawer({ username, teamData, loading, error, onClose }) {
       grouped[key].players.push(p);
     });
   }
-  const totalPrice = teamData?.players?.reduce((s, p) => s + p.price, 0) || 0;
+  const totalPrice = teamData?.players?.reduce((s, p) => s + (p.price || 0), 0) || 0;
+
+  // Safely parse a score entry — handles both old number format and new object format
+  const parseScore = (pid) => {
+    const raw = teamData?.scores?.[pid];
+    if (!raw) return { total: 0, finishes: 0, placement: 0, penalty: 0 };
+    if (typeof raw === "number") return { total: raw, finishes: 0, placement: 0, penalty: 0 };
+    return {
+      total:     raw.total     ?? 0,
+      finishes:  raw.finishes  ?? 0,
+      placement: raw.placement ?? 0,
+      penalty:   raw.penalty   ?? 0,
+    };
+  };
 
   return (
     <>
@@ -721,7 +734,7 @@ function AdminTeamDrawer({ username, teamData, loading, error, onClose }) {
         <div style={{ flex: 1, overflowY: "auto", padding: "20px 24px" }}>
           {loading && <p style={{ color: COLORS.muted, textAlign: "center", paddingTop: 40 }}>Loading squad...</p>}
           {error   && <p style={{ color: COLORS.danger, textAlign: "center", paddingTop: 40 }}>{error}</p>}
-          {teamData && (
+          {teamData && !loading && (
             <>
               <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16 }}>
                 <span style={{ fontSize: 12, color: COLORS.muted, background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 3, padding: "3px 10px", fontFamily: "'Rajdhani', sans-serif", fontWeight: 600 }}>
@@ -729,33 +742,28 @@ function AdminTeamDrawer({ username, teamData, loading, error, onClose }) {
                 </span>
               </div>
               {Object.values(grouped).map(({ team, players }) => (
-                <div key={team?.short} style={{ marginBottom: 16 }}>
+                <div key={team?.short || Math.random()} style={{ marginBottom: 16 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                    <div style={{ width: 8, height: 8, borderRadius: "50%", background: team?.color }} />
-                    <span style={{ fontSize: 12, color: team?.color, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.06em" }}>{team?.name}</span>
-                    <div style={{ flex: 1, height: "1px", background: team?.color + "33" }} />
+                    <div style={{ width: 8, height: 8, borderRadius: "50%", background: team?.color || COLORS.muted }} />
+                    <span style={{ fontSize: 12, color: team?.color || COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.06em" }}>{team?.name || "Unknown"}</span>
+                    <div style={{ flex: 1, height: "1px", background: (team?.color || COLORS.border) + "33" }} />
                   </div>
                   {players.map(p => {
-                    const isCaptain = teamData.captain === p._id.toString();
-                    const pid       = p._id.toString();
-                    const total     = teamData.scores?.[pid] || 0;
-                    const finishes  = p.totalFinishes || 0;
-                    const rawPos    = total - finishes;
-                    const placement = Math.max(0, rawPos);
-                    const penalty   = rawPos < 0 ? rawPos : 0;
+                    const isCaptain = teamData.captain?.toString() === p._id?.toString();
+                    const sc        = parseScore(p._id?.toString());
+                    const total     = isCaptain ? sc.total * 2 : sc.total;
                     return (
-                      <div key={p._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: isCaptain ? COLORS.accent + "14" : COLORS.card, borderRadius: 4, padding: "9px 12px", marginBottom: 6, borderLeft: `3px solid ${isCaptain ? COLORS.accent : team?.color}` }}>
+                      <div key={p._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: isCaptain ? COLORS.accent + "14" : COLORS.card, borderRadius: 4, padding: "9px 12px", marginBottom: 6, borderLeft: `3px solid ${isCaptain ? COLORS.accent : (team?.color || COLORS.border)}` }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                          <span style={{ fontWeight: 600, fontSize: 15 }}>{p.name}</span>
+                          <span style={{ fontWeight: 600, fontSize: 15 }}>{p.name || "—"}</span>
                           {isCaptain && <span style={{ fontSize: 9, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, background: COLORS.accent, color: "#0A0A0B", borderRadius: 2, padding: "1px 5px" }}>C</span>}
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                          <span style={{ fontSize: 12, color: COLORS.success }}>⚡ {finishes}</span>
-                          <span style={{ fontSize: 12, color: COLORS.accent }}>🏆 {placement}</span>
-                          {penalty < 0 && <span style={{ fontSize: 11, color: COLORS.danger }}>{penalty}</span>}
+                          <span style={{ fontSize: 12, color: COLORS.success }}>⚡ {sc.finishes}</span>
+                          <span style={{ fontSize: 12, color: COLORS.accent }}>🏆 {sc.placement}</span>
+                          {sc.penalty < 0 && <span style={{ fontSize: 11, color: COLORS.danger }}>{sc.penalty}</span>}
                           <span style={{ fontSize: 13, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: isCaptain ? COLORS.accent : COLORS.text }}>
-                            {isCaptain ? total * 2 : total}
-                            {isCaptain && <span style={{ fontSize: 10, color: COLORS.accent }}> ×2</span>}
+                            {total}{isCaptain && <span style={{ fontSize: 10, color: COLORS.accent }}> ×2</span>}
                           </span>
                         </div>
                       </div>
@@ -767,10 +775,10 @@ function AdminTeamDrawer({ username, teamData, loading, error, onClose }) {
           )}
         </div>
 
-        {teamData && (
+        {teamData && !loading && (
           <div style={{ padding: "14px 24px", borderTop: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: 12, color: COLORS.muted }}>{teamData.players.length} players</span>
-            <span style={{ fontSize: 11, color: COLORS.muted }}>{[...new Set(teamData.players.map(p => p.teamId?.short))].join(" · ")}</span>
+            <span style={{ fontSize: 12, color: COLORS.muted }}>{teamData.players?.length || 0} players</span>
+            <span style={{ fontSize: 11, color: COLORS.muted }}>{[...new Set((teamData.players || []).map(p => p.teamId?.short).filter(Boolean))].join(" · ")}</span>
           </div>
         )}
       </div>

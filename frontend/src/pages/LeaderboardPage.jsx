@@ -128,7 +128,14 @@ function TeamDrawer({ username, teamData, loading, error, onClose }) {
       grouped[key].players.push(p);
     });
   }
-  const totalPrice = teamData?.players?.reduce((s, p) => s + p.price, 0) || 0;
+  const totalPrice = teamData?.players?.reduce((s, p) => s + (p.price || 0), 0) || 0;
+
+  const parseScore = (pid) => {
+    const raw = teamData?.scores?.[pid];
+    if (!raw) return { total: 0, finishes: 0, placement: 0, penalty: 0 };
+    if (typeof raw === "number") return { total: raw, finishes: 0, placement: 0, penalty: 0 };
+    return { total: raw.total ?? 0, finishes: raw.finishes ?? 0, placement: raw.placement ?? 0, penalty: raw.penalty ?? 0 };
+  };
 
   return (
     <>
@@ -179,9 +186,8 @@ function TeamDrawer({ username, teamData, loading, error, onClose }) {
                     <div style={{ flex: 1, height: "1px", background: team?.color + "33" }} />
                   </div>
                   {players.map(p => {
-                    const isCaptain = teamData.captain === p._id.toString();
-                    const pid       = p._id.toString();
-                    const sc        = teamData.scores?.[pid] || { total: 0, finishes: 0, placement: 0, penalty: 0 };
+                    const isCaptain = teamData.captain?.toString() === p._id?.toString();
+                    const sc        = parseScore(p._id?.toString());
                     const total     = isCaptain ? sc.total * 2 : sc.total;
                     return (
                     <div key={p._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: isCaptain ? COLORS.accent + "14" : COLORS.card, borderRadius: 4, padding: "8px 12px", marginBottom: 5, borderLeft: `3px solid ${isCaptain ? COLORS.accent : team?.color}` }}>
@@ -194,8 +200,7 @@ function TeamDrawer({ username, teamData, loading, error, onClose }) {
                         <span style={{ fontSize: 12, color: COLORS.accent }}>🏆 {sc.placement}</span>
                         {sc.penalty < 0 && <span style={{ fontSize: 11, color: COLORS.danger }}>{sc.penalty}</span>}
                         <span style={{ fontSize: 14, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: isCaptain ? COLORS.accent : COLORS.text, minWidth: 28, textAlign: "right" }}>
-                          {total}
-                          {isCaptain && <span style={{ fontSize: 10, color: COLORS.accent }}> ×2</span>}
+                          {total}{isCaptain && <span style={{ fontSize: 10, color: COLORS.accent }}> ×2</span>}
                         </span>
                       </div>
                     </div>
