@@ -299,11 +299,13 @@ function PlayerForm({ form, setForm, teams, onSave, onCancel, title, inline }) {
 
 // ── Matches Tab ───────────────────────────────────────────────────────────────
 function MatchesTab() {
-  const [matches, setMatches] = useState([]);
-  const [teams,   setTeams]   = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [msg,     setMsg]     = useState("");
+  const [matches,    setMatches]    = useState([]);
+  const [teams,      setTeams]      = useState([]);
+  const [loading,    setLoading]    = useState(true);
+  const [showForm,   setShowForm]   = useState(false);
+  const [msg,        setMsg]        = useState("");
+  const [filterTeam, setFilterTeam] = useState("all");
+  const [expanded,   setExpanded]   = useState(null);
 
   useEffect(() => {
     Promise.all([getMatches(), getTeams()])
@@ -319,15 +321,42 @@ function MatchesTab() {
     } catch (err) { setMsg(err.message); }
   };
 
+  // Build teamId→team map for color lookup
+  const teamMap = Object.fromEntries(teams.map(t => [t._id, t]));
+
+  // Filter: show only matches that include the selected team
+  const displayed = filterTeam === "all"
+    ? [...matches].reverse()
+    : [...matches].filter(m =>
+        m.teamResults?.some(r => (r.teamId?._id || r.teamId) === filterTeam)
+      ).reverse();
+
   if (loading) return <p style={{ color: COLORS.muted }}>Loading matches...</p>;
 
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-        <h2 className="heading" style={{ fontSize: 22, fontWeight: 700 }}>MATCH RESULTS ({matches.length})</h2>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+        <h2 className="heading" style={{ fontSize: 22, fontWeight: 700 }}>MATCH RESULTS ({displayed.length}/{matches.length})</h2>
         <button className="btn-accent" style={{ fontSize: 13 }} onClick={() => { setShowForm(!showForm); setMsg(""); }}>
           {showForm ? "CANCEL" : "+ ENTER MATCH"}
         </button>
+      </div>
+
+      {/* Team filter */}
+      <div style={{ marginBottom: 16 }}>
+        <select
+          value={filterTeam}
+          onChange={e => setFilterTeam(e.target.value)}
+          style={{ width: 220, fontSize: 13, padding: "7px 10px" }}
+        >
+          <option value="all">All Teams</option>
+          {teams.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
+        </select>
+        {filterTeam !== "all" && (
+          <button onClick={() => setFilterTeam("all")} style={{ marginLeft: 8, background: COLORS.accent + "22", border: `1px solid ${COLORS.accent + "55"}`, color: COLORS.accent, borderRadius: 4, padding: "5px 12px", fontSize: 12, cursor: "pointer", fontFamily: "'Rajdhani', sans-serif", fontWeight: 700 }}>
+            {teams.find(t => t._id === filterTeam)?.name} ×
+          </button>
+        )}
       </div>
 
       {msg && <p style={{ color: COLORS.success, fontSize: 13, marginBottom: 12 }}>{msg}</p>}
@@ -339,7 +368,7 @@ function MatchesTab() {
           onSubmit={async (data) => {
             try {
               const m = await createMatch(data);
-              setMatches(prev => [...prev, m]);
+              setMatches([...matches, m]);
               setShowForm(false);
               setMsg(`Match #${m.matchNumber} saved.`);
             } catch (err) { setMsg(err.message); }
@@ -347,21 +376,85 @@ function MatchesTab() {
         />
       )}
 
-      {matches.length === 0 ? (
+      {displayed.length === 0 ? (
         <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: 32, textAlign: "center" }}>
-          <p style={{ color: COLORS.muted, fontSize: 14 }}>No matches entered yet.</p>
+          <p style={{ color: COLORS.muted, fontSize: 14 }}>No matches found.</p>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {[...matches].reverse().map(m => (
-            <div key={m._id} style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "14px 18px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div>
-                <p className="heading" style={{ fontWeight: 700, fontSize: 16 }}>Match #{m.matchNumber} {m.label && `— ${m.label}`}</p>
-                <p style={{ fontSize: 12, color: COLORS.muted, marginTop: 2 }}>{m.teamResults?.length || 0} teams · {m.killEntries?.length || 0} kill entries</p>
+          {displayed.map(m => {
+            const isOpen = expanded === m._id;
+            // Sort team results by position
+            const sorted = [...(m.teamResults || [])].sort((a, b) => a.position - b.position);
+            return (
+              <div key={m._id} style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 8 }}>
+                {/* Match header */}
+                <div
+                  onClick={() => setExpanded(isOpen ? null : m._id)}
+                  style={{ padding: "14px 18px", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
+                >
+                  <div>
+                    <p className="heading" style={{ fontWeight: 700, fontSize: 18 }}>
+                      Match #{m.matchNumber}
+                      {m.label && <span style={{ color: COLORS.muted, fontWeight: 400, fontSize: 15, marginLeft: 8 }}>— {m.label}</span>}
+                    </p>
+                    <p style={{ fontSize: 13, color: COLORS.muted, marginTop: 3 }}>
+                      {m.teamResults?.length || 0} teams · {m.killEntries?.length || 0} finish entries
+                    </p>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span style={{ fontSize: 13, color: COLORS.muted }}>{isOpen ? "▲" : "▼"}</span>
+                    <button className="btn-danger" style={{ fontSize: 12, padding: "5px 12px" }}
+                      onClick={e => { e.stopPropagation(); removeMatch(m._id); }}>
+                      DELETE
+                    </button>
+                  </div>
+                </div>
+
+                {/* Expanded: show placements */}
+                {isOpen && sorted.length > 0 && (
+                  <div style={{ borderTop: `1px solid ${COLORS.border}`, padding: "14px 18px" }}>
+                    <p style={{ fontSize: 12, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.08em", marginBottom: 10 }}>PLACEMENTS</p>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 8 }}>
+                      {sorted.map(r => {
+                        const tid  = r.teamId?._id || r.teamId;
+                        const team = teamMap[tid] || r.teamId;
+                        const pos  = r.position;
+                        const posColor = pos === 1 ? "#FFD700" : pos === 2 ? "#C0C0C0" : pos === 3 ? "#CD7F32" : COLORS.muted;
+                        return (
+                          <div key={tid} style={{ background: COLORS.surface, borderRadius: 5, padding: "8px 12px", display: "flex", alignItems: "center", gap: 10, borderLeft: `3px solid ${team?.color || COLORS.border}` }}>
+                            <span style={{ fontSize: 16, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: posColor, minWidth: 28 }}>#{pos}</span>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <p style={{ fontSize: 14, fontWeight: 700, color: team?.color || COLORS.text }}>{team?.name || team?.short || "—"}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Finish entries */}
+                    {m.killEntries?.length > 0 && (
+                      <>
+                        <p style={{ fontSize: 12, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.08em", marginTop: 14, marginBottom: 10 }}>FINISHES</p>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                          {m.killEntries.map(ke => {
+                            const pid    = ke.playerId?._id || ke.playerId;
+                            const pName  = ke.playerId?.name || pid;
+                            return (
+                              <div key={pid} style={{ background: COLORS.surface, borderRadius: 4, padding: "5px 12px", display: "flex", alignItems: "center", gap: 8 }}>
+                                <span style={{ fontSize: 14, fontWeight: 600 }}>{pName}</span>
+                                <span style={{ fontSize: 13, color: COLORS.accent, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700 }}>{ke.finishes} ⚡</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
-              <button className="btn-danger" style={{ fontSize: 12, padding: "5px 12px" }} onClick={() => removeMatch(m._id)}>DELETE</button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
@@ -369,15 +462,14 @@ function MatchesTab() {
 }
 
 function MatchEntryForm({ teams, matchNumber, onSubmit }) {
-  const [label,    setLabel]    = useState("");
-  const [positions, setPos]     = useState(() => Object.fromEntries(teams.map((t, i) => [t._id, i + 1])));
-  const [finishes,    setFinishes]    = useState({});
-  const [players,  setPlayers]  = useState([]);
-  const [msg,      setMsg]      = useState("");
+  const [label,     setLabel]    = useState("");
+  const [positions, setPos]      = useState(() => Object.fromEntries(teams.map((t, i) => [t._id, i + 1])));
+  const [finishes,  setFinishes] = useState({});
+  const [players,   setPlayers]  = useState([]);
+  const [filterTeam, setFilterTeam] = useState("all");
+  const [msg,       setMsg]      = useState("");
 
-  useEffect(() => {
-    getPlayers().then(setPlayers);
-  }, []);
+  useEffect(() => { getPlayers().then(setPlayers); }, []);
 
   const handleSubmit = () => {
     const teamResults = teams.map(t => ({ teamId: t._id, position: Number(positions[t._id]) }));
@@ -387,14 +479,18 @@ function MatchEntryForm({ teams, matchNumber, onSubmit }) {
     onSubmit({ matchNumber, label, teamResults, killEntries });
   };
 
+  const filteredPlayers = filterTeam === "all"
+    ? players
+    : players.filter(p => (p.teamId?._id || p.teamId) === filterTeam);
+
   return (
-    <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: 20, marginBottom: 20 }}>
-      <p className="heading" style={{ fontSize: 14, fontWeight: 700, color: COLORS.muted, letterSpacing: "0.08em", marginBottom: 16 }}>
+    <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: 20, marginBottom: 20 }}>
+      <p className="heading" style={{ fontSize: 15, fontWeight: 700, color: COLORS.muted, letterSpacing: "0.08em", marginBottom: 16 }}>
         MATCH #{matchNumber} DETAILS
       </p>
 
       <div style={{ marginBottom: 16 }}>
-        <label>LABEL (optional, e.g. "Day 2 – Match 3")</label>
+        <label>LABEL (optional)</label>
         <input type="text" value={label} onChange={e => setLabel(e.target.value)} placeholder="e.g. Day 1 — Match 1" />
       </div>
 
@@ -402,32 +498,35 @@ function MatchEntryForm({ teams, matchNumber, onSubmit }) {
       <p style={{ fontSize: 12, color: COLORS.muted, marginBottom: 10, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.06em" }}>TEAM PLACEMENTS (1–16)</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 20 }}>
         {teams.map(t => (
-          <div key={t._id} style={{ background: COLORS.surface, borderRadius: 4, padding: "8px 10px", display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 12, color: t.color, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, minWidth: 28 }}>{t.short}</span>
-            <input
-              type="number" min="1" max="16"
-              value={positions[t._id] || ""}
-              onChange={e => setPos(prev => ({ ...prev, [t._id]: e.target.value }))}
-              style={{ padding: "4px 6px", fontSize: 13, textAlign: "center" }}
-            />
+          <div key={t._id} style={{ background: COLORS.surface, borderRadius: 5, padding: "8px 10px", display: "flex", alignItems: "center", gap: 8, borderLeft: `3px solid ${t.color}` }}>
+            <span style={{ fontSize: 13, color: t.color, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, minWidth: 32 }}>{t.short}</span>
+            <input type="number" min="1" max="16" value={positions[t._id] || ""} onChange={e => setPos(prev => ({ ...prev, [t._id]: e.target.value }))} style={{ padding: "4px 6px", fontSize: 14, textAlign: "center" }} />
           </div>
         ))}
       </div>
 
-      {/* Kill entries */}
-      <p style={{ fontSize: 12, color: COLORS.muted, marginBottom: 10, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.06em" }}>KILL ENTRIES (leave blank for 0)</p>
+      {/* Finish entries with team filter */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, flexWrap: "wrap", gap: 8 }}>
+        <p style={{ fontSize: 12, color: COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.06em" }}>FINISH ENTRIES (leave blank for 0)</p>
+        <select value={filterTeam} onChange={e => setFilterTeam(e.target.value)} style={{ width: 180, fontSize: 12, padding: "5px 8px" }}>
+          <option value="all">All Teams</option>
+          {teams.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
+        </select>
+      </div>
+
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 20 }}>
-        {players.map(p => (
-          <div key={p._id || p.name} style={{ background: COLORS.surface, borderRadius: 4, padding: "6px 10px", display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 11, color: COLORS.muted, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</span>
-            <input
-              type="number" min="0"
-              value={finishes[p._id] || ""}
-              onChange={e => setFinishes(prev => ({ ...prev, [p._id]: e.target.value }))}
-              style={{ width: 48, padding: "4px 6px", fontSize: 13, textAlign: "center" }}
-            />
-          </div>
-        ))}
+        {filteredPlayers.map(p => {
+          const team = typeof p.teamId === "object" ? p.teamId : teams.find(t => t._id === p.teamId);
+          return (
+            <div key={p._id} style={{ background: COLORS.surface, borderRadius: 5, padding: "7px 10px", display: "flex", alignItems: "center", gap: 8, borderLeft: `3px solid ${team?.color || COLORS.border}` }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ fontSize: 14, fontWeight: 600, color: COLORS.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</p>
+                <p style={{ fontSize: 11, color: team?.color || COLORS.muted }}>{team?.short}</p>
+              </div>
+              <input type="number" min="0" value={finishes[p._id] || ""} onChange={e => setFinishes(prev => ({ ...prev, [p._id]: e.target.value }))} style={{ width: 48, padding: "4px 6px", fontSize: 13, textAlign: "center", flexShrink: 0 }} />
+            </div>
+          );
+        })}
       </div>
 
       {msg && <p style={{ color: COLORS.danger, fontSize: 13, marginBottom: 12 }}>{msg}</p>}
