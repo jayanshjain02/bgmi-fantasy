@@ -59,16 +59,54 @@ export default function HomePage({ setPage, settings }) {
         </div>
 
         {/* Feature cards */}
-        <div className="home-feature-grid" style={{ display: "grid", gap: 16, marginBottom: 48 }}>
+        <div
+          className="home-feature-grid"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: 20,
+            marginBottom: 48,
+            maxWidth: 900,
+            marginLeft: "auto",
+            marginRight: "auto"
+          }}
+        >
           {[
-            { icon: "◈", title: "11 Players",     desc: "Max 2 from the same team" },
-            { icon: "◈", title: "100 BP Budget",  desc: "Each player has a price — choose wisely" },
+            { icon: "◈", title: "11 Players", desc: "Max 2 from the same team" },
+            { icon: "◈", title: "100 BP Budget", desc: "Each player has a price — choose wisely" },
             { icon: "👑", title: "Pick a Captain", desc: "One player earns 2× points — choose wisely" },
           ].map(c => (
-            <div key={c.title} style={{ background: COLORS.card, border: `1px solid ${c.title === "Pick a Captain" ? COLORS.accent + "55" : COLORS.border}`, borderRadius: 6, padding: "24px 20px" }}>
-              <span style={{ color: COLORS.accent, fontSize: 22, display: "block", marginBottom: 12 }}>{c.icon}</span>
-              <p className="heading" style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>{c.title}</p>
-              <p style={{ color: COLORS.muted, fontSize: 14, lineHeight: 1.5 }}>{c.desc}</p>
+            <div
+              key={c.title}
+              style={{
+                background: COLORS.card,
+                border: `1px solid ${
+                  c.title === "Pick a Captain" ? COLORS.accent + "55" : COLORS.border
+                }`,
+                borderRadius: 8,
+                padding: "28px 22px",
+                textAlign: "center"
+              }}
+            >
+              <span
+                style={{
+                  color: COLORS.accent,
+                  fontSize: 24,
+                  display: "block",
+                  marginBottom: 14
+                }}
+              >
+                {c.icon}
+              </span>
+              <p
+                className="heading"
+                style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}
+              >
+                {c.title}
+              </p>
+              <p style={{ color: COLORS.muted, fontSize: 14, lineHeight: 1.5 }}>
+                {c.desc}
+              </p>
             </div>
           ))}
         </div>
