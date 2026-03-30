@@ -846,7 +846,7 @@ function AdminTeamDrawer({ username, teamData, loading, error, onClose }) {
                 </span>
               </div>
               {Object.values(grouped).map(({ team, players }) => (
-                <div key={team?.short || Math.random()} style={{ marginBottom: 16 }}>
+                <div key={team?.short || team?._id} style={{ marginBottom: 16 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                     <div style={{ width: 8, height: 8, borderRadius: "50%", background: team?.color || COLORS.muted }} />
                     <span style={{ fontSize: 12, color: team?.color || COLORS.muted, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, letterSpacing: "0.06em" }}>{team?.name || "Unknown"}</span>
@@ -857,20 +857,45 @@ function AdminTeamDrawer({ username, teamData, loading, error, onClose }) {
                     const sc        = parseScore(p._id?.toString());
                     const total     = isCaptain ? sc.total * 2 : sc.total;
                     return (
-                      <div key={p._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: isCaptain ? COLORS.accent + "14" : COLORS.card, borderRadius: 4, padding: "9px 12px", marginBottom: 6, borderLeft: `3px solid ${isCaptain ? COLORS.accent : (team?.color || COLORS.border)}` }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                          <span style={{ fontWeight: 600, fontSize: 15 }}>{p.name || "—"}</span>
-                          {isCaptain && <span style={{ fontSize: 9, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, background: COLORS.accent, color: "#0A0A0B", borderRadius: 2, padding: "1px 5px" }}>C</span>}
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                          <span style={{ fontSize: 12, color: COLORS.success }}>⚡ {sc.finishes}</span>
-                          <span style={{ fontSize: 12, color: COLORS.accent }}>🏆 {sc.placement}</span>
-                          {sc.penalty < 0 && <span style={{ fontSize: 11, color: COLORS.danger }}>{sc.penalty}</span>}
-                          <span style={{ fontSize: 13, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, color: isCaptain ? COLORS.accent : COLORS.text }}>
-                            {total}{isCaptain && <span style={{ fontSize: 10, color: COLORS.accent }}> ×2</span>}
-                          </span>
-                        </div>
-                      </div>
+                      <div
+  key={p._id}
+  style={{
+    background: COLORS.card,
+    border: `1px solid ${COLORS.border}`,
+    borderLeft: `3px solid ${isCaptain ? COLORS.accent : (team?.color || COLORS.border)}`,
+    borderRadius: 6,
+    padding: "10px 12px",
+    marginBottom: 8
+  }}
+>
+  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+    <div>
+      <p style={{ fontWeight: 700, fontSize: 14 }}>{p.name}</p>
+      <p style={{ fontSize: 11, color: team?.color }}>{team?.short}</p>
+    </div>
+
+    {isCaptain && (
+      <span style={{
+        fontSize: 10,
+        background: COLORS.accent,
+        color: "#000",
+        padding: "2px 6px",
+        borderRadius: 3,
+        fontWeight: 700
+      }}>
+        CAPTAIN
+      </span>
+    )}
+  </div>
+
+  <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
+    <span style={{ fontSize: 11 }}>⚡ {sc.finishes}</span>
+    <span style={{ fontSize: 11 }}>🏆 {sc.placement}</span>
+    <span style={{ fontSize: 13, fontWeight: 700 }}>
+      {total}{isCaptain && " ×2"}
+    </span>
+  </div>
+</div>
                     );
                   })}
                 </div>
