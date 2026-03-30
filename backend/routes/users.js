@@ -1,8 +1,9 @@
 import { Router } from "express";
-import User from "../models/User.js";
-import Player from "../models/Player.js";
-import Match from "../models/Match.js";
-import Settings from "../models/Settings.js";
+import User        from "../models/User.js";
+import Player      from "../models/Player.js";
+import Match       from "../models/Match.js";
+import FinishEntry from "../models/FinishEntry.js";
+import Settings    from "../models/Settings.js";
 import { requireUser, requireAdmin } from "../middleware/auth.js";
 import { computeAllPlayerPoints, calcTeamScore } from "../controllers/scoring.js";
 
@@ -74,13 +75,14 @@ router.post("/team", requireUser, async (req, res) => {
 // GET /api/users/leaderboard — ranked list of all users by score
 router.get("/leaderboard", async (req, res) => {
   try {
-    const [users, matches, players] = await Promise.all([
+    const [users, matches, players, finishEntries] = await Promise.all([
       User.find({ teamSaved: true }).lean(),
       Match.find().lean(),
       Player.find().lean(),
+      FinishEntry.find().lean(),
     ]);
 
-    const pointsMap = computeAllPlayerPoints(matches, players);
+    const pointsMap = computeAllPlayerPoints(matches, players, finishEntries);
 
     const ranked = users
       .map(u => ({

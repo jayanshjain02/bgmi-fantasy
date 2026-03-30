@@ -55,10 +55,12 @@ export const updatePlayer = (id, data) => request(`/players/${id}`, { method: "P
 export const deletePlayer = (id)       => request(`/players/${id}`, { method: "DELETE" }, true);
 
 // ── Matches ───────────────────────────────────────────────────────────────────
-export const getMatches      = ()     => request("/matches");
-export const getScores       = ()     => request("/matches/scores");
-export const createMatch     = (data) => request("/matches", { method: "POST", body: JSON.stringify(data) }, true);
-export const deleteMatch     = (id)   => request(`/matches/${id}`, { method: "DELETE" }, true);
+export const getMatches        = ()       => request("/matches");
+export const getScores         = ()       => request("/matches/scores");
+export const createMatch       = (data)   => request("/matches", { method: "POST", body: JSON.stringify(data) }, true);
+export const deleteMatch       = (id)     => request(`/matches/${id}`, { method: "DELETE" }, true);
+export const getFinishEntries  = ()       => request("/matches/finishes");
+export const saveFinishEntries = (entries) => request("/matches/finishes", { method: "POST", body: JSON.stringify({ entries }) }, true);
 
 // ── Feedback ──────────────────────────────────────────────────────────────────
 export const submitFeedback = (message, page) => request("/feedback", { method: "POST", body: JSON.stringify({ message, page }) });
