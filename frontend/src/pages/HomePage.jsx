@@ -63,7 +63,6 @@ export default function HomePage({ setPage, settings }) {
           {[
             { icon: "◈", title: "11 Players",     desc: "Max 2 from the same team" },
             { icon: "◈", title: "100 BP Budget",  desc: "Each player has a price — choose wisely" },
-            { icon: "◈", title: "Live Scoring",   desc: "Finishes + placement points per match" },
             { icon: "👑", title: "Pick a Captain", desc: "One player earns 2× points — choose wisely" },
           ].map(c => (
             <div key={c.title} style={{ background: COLORS.card, border: `1px solid ${c.title === "Pick a Captain" ? COLORS.accent + "55" : COLORS.border}`, borderRadius: 6, padding: "24px 20px" }}>
