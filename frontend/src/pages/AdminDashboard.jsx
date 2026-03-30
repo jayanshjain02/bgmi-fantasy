@@ -606,11 +606,12 @@ function PlacementForm({ teams, matchNumber, onSubmit }) {
 
 // ── Finishes Entry Form ───────────────────────────────────────────────────────
 function FinishesForm({ players, teams, finishData, onSubmit }) {
-  const [data,       setData]       = useState(() => {
+  const [data, setData] = useState(() => {
     const d = {};
     players.forEach(p => {
       const pid = p._id.toString();
-      d[pid] = { totalFinishes: finishData[pid]?.totalFinishes ?? 0, contribution: finishData[pid]?.contribution ?? 0 };
+      d[pid] = { totalFinishes: finishData[pid]?.totalFinishes ?? "",
+                 contribution: finishData[pid]?.contribution ?? ""};
     });
     return d;
   });
