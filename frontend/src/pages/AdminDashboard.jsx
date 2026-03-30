@@ -574,7 +574,7 @@ function MatchesTab() {
 // ── Placement Entry Form ──────────────────────────────────────────────────────
 function PlacementForm({ teams, matchNumber, onSubmit }) {
   const [label,     setLabel]    = useState("");
-  const [positions, setPos]      = useState(() => Object.fromEntries(teams.map((t, i) => [t._id, i + 1])));
+  const [positions, setPos]      = useState(() => Object.fromEntries(teams.map((t, i) => [t._id, ""])));
 
   const handleSubmit = () => {
     const teamResults = teams.map(t => ({ teamId: t._id, position: Number(positions[t._id]) }));
