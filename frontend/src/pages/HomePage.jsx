@@ -77,15 +77,26 @@ export default function HomePage({ setPage, settings }) {
         {/* Scoring system */}
         <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: 24 }}>
           <p className="heading" style={{ fontSize: 16, fontWeight: 700, marginBottom: 16, color: COLORS.muted, letterSpacing: "0.08em" }}>SCORING SYSTEM</p>
-          <div className="home-scoring-grid" style={{ display: "grid", gap: 16 }}>
+          <div className="home-scoring-grid" style={{ display: "grid", gap: 20 }}>
+
+            {/* Finish tiers */}
             <div>
-              <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>FINISH POINTS</p>
-              <p style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: COLORS.accent }}>1 pt</span> per finish</p>
-              <p style={{ fontSize: 13, color: COLORS.danger, marginTop: 6 }}>-1 pt for 0 finishes in a match</p>
-              <p style={{ fontSize: 13, color: COLORS.accent, marginTop: 6 }}>👑 Captain earns <strong>2× points</strong></p>
+              <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 10 }}>⚡ FINISH POINTS (total across all matches)</p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 6 }}>
+                {[["0–5","5"],["6–10","10"],["11–15","15"],["16–20","20"],["21–25","25"],["26–30","30"],["31+","35"]].map(([range, pts]) => (
+                  <div key={range} style={{ background: COLORS.surface, borderRadius: 4, padding: "7px 6px", textAlign: "center" }}>
+                    <p style={{ fontSize: 11, color: COLORS.muted }}>{range}</p>
+                    <p style={{ fontSize: 15, fontWeight: 700, color: COLORS.accent }}>{pts} pts</p>
+                  </div>
+                ))}
+              </div>
+              <p style={{ fontSize: 12, color: COLORS.muted, marginTop: 8 }}>Points awarded based on the tier your total finishes fall in.</p>
+              <p style={{ fontSize: 13, color: COLORS.accent, marginTop: 8 }}>👑 Captain earns <strong>2× total points</strong></p>
             </div>
+
+            {/* Placement */}
             <div>
-              <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>PLACEMENT POINTS</p>
+              <p style={{ fontSize: 13, color: COLORS.muted, marginBottom: 10 }}>🏆 PLACEMENT POINTS (per match)</p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6 }}>
                 {PLACEMENT_ROWS.map(([pos, pts]) => (
                   <div key={pos} style={{ background: COLORS.surface, borderRadius: 4, padding: "6px 8px", textAlign: "center" }}>
@@ -94,7 +105,9 @@ export default function HomePage({ setPage, settings }) {
                   </div>
                 ))}
               </div>
+              <p style={{ fontSize: 12, color: COLORS.muted, marginTop: 8 }}>Placement points are awarded for every match played.</p>
             </div>
+
           </div>
         </div>
 
@@ -140,4 +153,3 @@ export default function HomePage({ setPage, settings }) {
     </>
   );
 }
-
